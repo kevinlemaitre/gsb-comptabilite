@@ -1,0 +1,19 @@
+# Configuration locale et données sensibles
+.env
+.env.*
+!.env.example
+/config/database.php
+
+# Dépendances
+/vendor/
+/node_modules/
+
+# Fichiers temporaires
+*.log
+*.tmp
+
+# Fichiers système et éditeur
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

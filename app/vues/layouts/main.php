@@ -17,11 +17,11 @@
     </header>
 
     <nav>
-        <a href="index.php">Accueil</a>
-        <a href="#">Clients</a>
-        <a href="#">Fournisseurs</a>
-        <a href="#">Factures</a>
-        <a href="#">Comptabilité</a>
+    <a href="index.php?page=accueil">Accueil</a>
+    <a href="#">Clients</a>
+    <a href="#">Fournisseurs</a>
+    <a href="#">Factures</a>
+    <a href="#">Comptabilité</a>
     </nav>
 
     <main>

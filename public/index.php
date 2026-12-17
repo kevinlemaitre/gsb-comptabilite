@@ -1,7 +1,11 @@
+
 <?php
+session_start();
 
 require_once __DIR__ . '/../config/database.php';
+
 require_once __DIR__ . '/../app/controlleurs/AccueilControlleur.php';
+require_once __DIR__ . '/../app/controlleurs/ClientControlleur.php';
 
 // Récupération de la page demandée
 $page = $_GET['page'] ?? 'accueil';
@@ -11,6 +15,18 @@ $routes = [
     'accueil' => [
         'controller' => AccueilControlleur::class,
         'method' => 'index'
+    ],
+
+    'clients' => [
+        'controller' => ClientControlleur::class,
+        'method' => 'index',
+        'with_pdo' => true
+    ],
+
+    'creer_client' => [
+        'controller' => ClientControlleur::class,
+        'method' => 'creer',
+        'with_pdo' => true
     ]
 ];
 
@@ -20,7 +36,13 @@ if (isset($routes[$page])) {
     $controllerName = $routes[$page]['controller'];
     $method = $routes[$page]['method'];
 
-    $controller = new $controllerName();
+    // Certains contrôleurs ont besoin de la connexion à la BDD
+    if (!empty($routes[$page]['with_pdo'])) {
+        $controller = new $controllerName($pdo);
+    } else {
+        $controller = new $controllerName();
+    }
+
     $controller->$method();
 
 } else {
@@ -31,15 +53,14 @@ if (isset($routes[$page])) {
 
     ob_start();
     ?>
-
     <h2>Erreur 404</h2>
     <p>La page demandée n'existe pas.</p>
     <a href="index.php?page=accueil">Retour à l'accueil</a>
-
     <?php
 
     $contenu = ob_get_clean();
 
     require_once __DIR__ . '/../app/vues/layouts/main.php';
 }
+
 

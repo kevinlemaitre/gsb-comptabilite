@@ -251,4 +251,46 @@ footer p {
     padding: 15px 20px;
     margin-bottom: 20px;
 }
+
+.statut-actif,
+.statut-inactif {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.statut-actif {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.statut-inactif {
+    background: #f8d7da;
+    color: #842029;
+}
+
+.btn-activer {
+    background: #198754;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn-desactiver {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+td form {
+    display: inline-block;
+    margin: 3px;
+}
 }

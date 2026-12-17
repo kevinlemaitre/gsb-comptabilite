@@ -27,6 +27,24 @@ $routes = [
         'controller' => ClientControlleur::class,
         'method' => 'creer',
         'with_pdo' => true
+    ],
+
+    'modifier_client' => [
+    'controller' => ClientControlleur::class,
+    'method' => 'modifier',
+    'with_pdo' => true
+    ],
+
+    'activer_client' => [
+    'controller' => ClientControlleur::class,
+    'method' => 'activer',
+    'with_pdo' => true
+    ],
+
+    'desactiver_client' => [
+    'controller' => ClientControlleur::class,
+    'method' => 'desactiver',
+    'with_pdo' => true
     ]
 ];
 

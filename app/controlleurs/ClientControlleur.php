@@ -16,8 +16,21 @@ class ClientControlleur
     {
         $titre = 'Liste des clients';
 
-        // Récupération de tous les clients
-        $clients = $this->client->obtenirTous();
+        // Récupération du filtre demandé
+        $statut = $_GET['statut'] ?? 'tous';
+
+        // Vérification de la valeur du filtre
+        if (!in_array($statut, ['tous', 'actif', 'inactif'], true)) {
+            $statut = 'tous';
+        }
+
+        // Récupération des clients selon le filtre
+        $clients = $this->client->obtenirTous(
+        $statut === 'tous' ? null : $statut
+        );
+        // Récupération des statistiques des clients
+        $statistiques = $this->client->obtenirStatistiques();
+        $statutSelectionne = $statut;
 
         ob_start();
 

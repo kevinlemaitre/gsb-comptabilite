@@ -9,15 +9,24 @@ class Client
         $this->pdo = $pdo;
     }
 
-    public function obtenirTous(): array
-    {
-        $sql = "SELECT * FROM CLIENT ORDER BY nom_client ASC";
+    public function obtenirTous(?string $statut = null): array
+{
+    $sql = "SELECT * FROM CLIENT";
+    $parametres = [];
 
-        $requete = $this->pdo->prepare($sql);
-        $requete->execute();
-
-        return $requete->fetchAll();
+    if ($statut === 'actif') {
+        $sql .= " WHERE actif_client = TRUE";
+    } elseif ($statut === 'inactif') {
+        $sql .= " WHERE actif_client = FALSE";
     }
+
+    $sql .= " ORDER BY nom_client ASC";
+
+    $requete = $this->pdo->prepare($sql);
+    $requete->execute($parametres);
+
+    return $requete->fetchAll();
+}
 
 
     public function ajouter(array $donnees): bool
@@ -115,6 +124,20 @@ public function desactiver(int $id): bool
     $requete = $this->pdo->prepare($sql);
 
     return $requete->execute(['id' => $id]);
+}
+
+public function obtenirStatistiques(): array
+{
+    $sql = "SELECT
+                COUNT(*) AS total,
+                SUM(CASE WHEN actif_client = TRUE THEN 1 ELSE 0 END) AS actifs,
+                SUM(CASE WHEN actif_client = FALSE THEN 1 ELSE 0 END) AS inactifs
+            FROM CLIENT";
+
+    $requete = $this->pdo->prepare($sql);
+    $requete->execute();
+
+    return $requete->fetch();
 }
 
 }

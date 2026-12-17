@@ -1,55 +1,227 @@
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+
+:root {
+    --bs-blue: #0d6efd;
+    --bs-indigo: #6610f2;
+    --bs-purple: #4232c2;
+    --bs-pink: #d63384;
+    --bs-red: #dc3545;
+    --bs-orange: #fd7e14;
+    --bs-yellow: #ffc107;
+    --bs-green: #198754;
+    --bs-teal: #20c997;
+    --bs-cyan: #0dcaf0;
+    --bs-white: #fff;
+    --bs-gray: #6c757d;
+    --bs-gray-dark: #343a40;
+
+    --bs-primary: #4232c2;
+    --bs-secondary: #6266ea;
+    --bs-success: #198754;
+    --bs-info: #0dcaf0;
+    --bs-warning: #ffc107;
+    --bs-danger: #dc3545;
+    --bs-light: #f6f9fe;
+    --bs-dark: #212529;
+
+    --primary: var(--bs-primary);
+    --primary-hover: #3527a5;
+    --background: var(--bs-white);
+    --surface: var(--bs-white);
+    --surface-light: var(--bs-light);
+    --text: var(--bs-dark);
+    --text-muted: var(--bs-gray);
+    --border: #dee2e6;
+    --success: var(--bs-success);
+    --danger: var(--bs-danger);
+}
+
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f4f6f9;
-    color: #333;
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
+
+/* En-tête */
+
 header {
-    background-color: #17365d;
-    color: white;
-    padding: 25px;
-    text-align: center;
+    background: var(--surface);
+    padding: 25px 8%;
+    border-bottom: 1px solid var(--border);
+}
+
+header h1 {
+    color: var(--primary);
+    font-size: 1.8rem;
+    margin-bottom: 4px;
 }
 
 header p {
-    margin-top: 8px;
+    color: var(--text-muted);
+    margin-bottom: 0;
 }
 
+/* Navigation */
+
 nav {
-    background-color: #244a73;
-    padding: 15px;
-    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 8%;
+    background: var(--surface-light);
+    border-bottom: 1px solid var(--border);
 }
 
 nav a {
-    color: white;
+    color: var(--text);
     text-decoration: none;
-    margin: 0 15px;
+    padding: 9px 15px;
+    border-radius: 6px;
+    transition: 0.2s ease;
 }
 
 nav a:hover {
-    text-decoration: underline;
+    color: var(--primary);
+    background: #e7f1ff;
 }
+
+/* Contenu principal */
 
 main {
-    max-width: 1100px;
-    margin: 30px auto;
-    padding: 25px;
-    background-color: white;
+    width: 84%;
+    max-width: 1250px;
+    margin: 35px auto;
+    padding: 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 8px;
     min-height: 350px;
+    flex: 1;
 }
 
+h2 {
+    color: var(--primary);
+    font-size: 1.5rem;
+    margin-bottom: 12px;
+}
+
+p {
+    color: var(--text-muted);
+    margin-bottom: 18px;
+}
+
+/* Tableaux */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 25px;
+}
+
+thead {
+    background: var(--surface-light);
+}
+
+th {
+    color: var(--text);
+    font-weight: 600;
+    text-align: left;
+}
+
+th, td {
+    padding: 13px 15px;
+    border: 1px solid var(--border);
+}
+
+td {
+    color: var(--text);
+}
+
+tbody tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+tbody tr:hover {
+    background: #e7f1ff;
+}
+
+/* Boutons */
+
+button,
+.btn {
+    display: inline-block;
+    background: var(--primary);
+    color: #ffffff;
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    padding: 9px 16px;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: 0.2s ease;
+}
+
+button:hover,
+.btn:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
+/* Pied de page */
+
 footer {
-    background-color: #17365d;
-    color: white;
-    text-align: center;
+    margin-top: 50px;
     padding: 20px;
-    margin-top: 40px;
+    text-align: center;
+    background: var(--surface-light);
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+}
+
+footer p {
+    margin-bottom: 0;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    header {
+        padding: 22px 5%;
+    }
+
+    nav {
+        padding: 12px 5%;
+    }
+
+    main {
+        width: 94%;
+        margin: 20px auto;
+        padding: 18px;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    th, td {
+        padding: 10px 12px;
+    }
 }

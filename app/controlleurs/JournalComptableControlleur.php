@@ -191,4 +191,56 @@ public function modifier(): void
     require __DIR__ . '/../vues/layouts/main.php';
 }
 
+
+public function changerStatut(): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        header('Location: index.php?page=journaux');
+        exit;
+    }
+
+    $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+    $token = $_POST['csrf_token'] ?? '';
+
+    // Vérification du jeton CSRF
+    if (
+        !isset($_SESSION['csrf_token']) ||
+        !is_string($token) ||
+        !hash_equals($_SESSION['csrf_token'], $token)
+    ) {
+        die('Requête invalide.');
+    }
+
+    if (!$id) {
+        die('Identifiant de journal invalide.');
+    }
+
+    // Vérifier que le journal existe
+    $journal = $this->journal->obtenirParId($id);
+
+    if (!$journal) {
+        die('Journal comptable introuvable.');
+    }
+
+    // Inverser le statut actuel
+    $nouvelEtat = !(bool) $journal['actif_journal'];
+
+    try {
+        $this->journal->changerStatut($id, $nouvelEtat);
+
+        $_SESSION['message_succes'] = $nouvelEtat
+            ? 'Journal réactivé avec succès.'
+            : 'Journal désactivé avec succès.';
+
+        // Renouveler le jeton CSRF
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+        header('Location: index.php?page=journaux');
+        exit;
+
+    } catch (PDOException $e) {
+        die('Une erreur est survenue lors du changement de statut.');
+    }
+}
+
 }

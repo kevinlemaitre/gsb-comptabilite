@@ -9,6 +9,7 @@ require_once __DIR__ . '/../app/controlleurs/ClientControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/FournisseurControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/CompteComptableControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/JournalComptableControlleur.php';
+require_once __DIR__ . '/../app/controlleurs/ExerciceComptableControlleur.php';
 
 // Récupération de la page demandée
 $page = $_GET['page'] ?? 'accueil';
@@ -109,6 +110,44 @@ $routes = [
     'method' => 'modifier',
     'with_pdo' => true
     ],
+
+    'changer_statut_journal' => [
+    'controller' => JournalComptableControlleur::class,
+    'method' => 'changerStatut',
+    'with_pdo' => true
+    ],
+
+
+    'exercices' => [
+    'controller' => ExerciceComptableControlleur::class,
+    'method' => 'index',
+    'with_pdo' => true
+    ],
+
+    'creer_exercice' => [
+    'controller' => ExerciceComptableControlleur::class,
+    'method' => 'creer',
+    'with_pdo' => true
+    ],
+
+    'modifier_exercice' => [
+    'controller' => ExerciceComptableControlleur::class,
+    'method' => 'modifier',
+    'with_pdo' => true
+    ],
+
+    'changer_statut_exercice' => [
+    'controller' => ExerciceComptableControlleur::class,
+    'method' => 'changerStatut',
+    'with_pdo' => true
+    ],
+
+    'cloturer_exercice' => [
+    'controller' => ExerciceComptableControlleur::class,
+    'method' => 'cloturer',
+    'with_pdo' => true
+    ],
+
 ];
 
 // Vérification de l'existence de la route

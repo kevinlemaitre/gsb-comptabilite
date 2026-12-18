@@ -1,6 +1,13 @@
 
 <?php
-session_start();
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 
 require_once __DIR__ . '/../config/database.php';
 
@@ -12,6 +19,9 @@ require_once __DIR__ . '/../app/controlleurs/JournalComptableControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/ExerciceComptableControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/UtilisateurControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/AuthentificationControlleur.php';
+require_once __DIR__ . '/../app/controlleurs/FactureClientControlleur.php';
+
+require_once __DIR__ . '/../app/modeles/FactureClient.php';
 
 // Récupération de la page demandée
 $page = $_GET['page'] ?? 'accueil';
@@ -187,6 +197,30 @@ $routes = [
     'method' => 'changerStatut',
     'with_pdo' => true
     ],
+
+    'factures_clients' => [
+    'controller' => FactureClientControlleur::class,
+    'method' => 'index',
+    'with_pdo' => true
+    ],
+
+    'creer_facture_client' => [
+    'controller' => FactureClientControlleur::class,
+    'method' => 'creer',
+    'with_pdo' => true
+    ],
+
+    'modifier_facture_client' => [
+    'controller' => FactureClientControlleur::class,
+    'method' => 'modifier',
+    'with_pdo' => true
+    ],
+
+    'details_facture_client' => [
+    'controller' => FactureClientControlleur::class,
+    'method' => 'details',
+    'with_pdo' => true
+    ],
 ];
 
 
@@ -212,7 +246,12 @@ $rolesAutorises = [
     'creer_exercice' => ['Administrateur'],
     'modifier_exercice' => ['Administrateur'],
     'changer_statut_exercice' => ['Administrateur'],
-    'cloturer_exercice' => ['Administrateur']
+    'cloturer_exercice' => ['Administrateur'],
+
+    'factures_clients' => ['Administrateur', 'Comptable'],
+    'creer_facture_client' => ['Administrateur', 'Comptable'],
+    'modifier_facture_client' => ['Administrateur', 'Comptable'],
+    'details_facture_client' => ['Administrateur', 'Comptable', 'Responsable financier']
 ];
 
 $page = $_GET['page'] ?? 'accueil';

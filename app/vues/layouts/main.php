@@ -6,7 +6,7 @@
 
     <title><?= htmlspecialchars($titre ?? 'GSB Comptabilité') ?></title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="/gsb-comptabilite/public/css/style.css">
 </head>
 
 <body>
@@ -23,6 +23,7 @@
     <a href="index.php?page=comptes">Comptes comptables</a>
     <a href="index.php?page=journaux">Journaux comptables</a>
     <a href="index.php?page=exercices">Exercices comptables</a>
+    <a href="index.php?page=factures_clients">Factures clients</a>
 
 <?php if (isset($_SESSION['utilisateur'])): ?>
 

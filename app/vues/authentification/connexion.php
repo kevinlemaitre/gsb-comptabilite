@@ -9,11 +9,8 @@
 
 <form method="POST" action="index.php?page=connexion">
 
-    <input
-        type="hidden"
-        name="csrf_token"
-        value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>"
-    >
+    <input type="hidden" name="csrf_token"
+       value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
     <div>
         <label for="email_utilisateur">Adresse e-mail</label>

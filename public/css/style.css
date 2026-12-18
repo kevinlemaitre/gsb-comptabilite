@@ -227,7 +227,7 @@ footer p {
     th, td {
         padding: 10px 12px;
     }
-
+}
 /* Messages d'erreur */
 .alert-danger {
     background: #fce8e8;
@@ -346,4 +346,14 @@ td form {
         grid-template-columns: 1fr;
     }
 }
+
+#facture-details-page th {
+    color: #212529 !important;
+    background-color: #f1f3f5 !important;
 }
+
+#facture-details-page td {
+    color: #212529 !important;
+    background-color: #ffffff !important;
+}
+

@@ -19,7 +19,7 @@
     <nav>
     <a href="index.php?page=accueil">Accueil</a>
     <a href="index.php?page=clients">Clients</a>
-    <a href="#">Fournisseurs</a>
+    <a href="index.php?page=fournisseurs">Fournisseurs</a>
     <a href="#">Factures</a>
     <a href="#">Comptabilité</a>
     </nav>

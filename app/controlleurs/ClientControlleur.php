@@ -16,6 +16,12 @@ class ClientControlleur
     {
         $titre = 'Liste des clients';
 
+        if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        $csrfToken = $_SESSION['csrf_token'];
+
         // Récupération du filtre demandé
         $statut = $_GET['statut'] ?? 'tous';
 
@@ -239,7 +245,7 @@ public function desactiver()
 private function changerStatutClient(bool $actif)
 {
     // Vérification de l'identifiant
-    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+    $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
     if (!$id || $id <= 0) {
         header('Location: index.php?page=clients');

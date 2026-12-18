@@ -89,31 +89,43 @@
                         <a href="index.php?page=modifier_client&id=<?= (int) $client['id_client'] ?> "class="btn">Modifier</a>
                         <?php if ($client['actif_client']): ?>
 
-    <form method="POST"
-          action="index.php?page=desactiver_client&id=<?= (int) $client['id_client'] ?>"
-          onsubmit="return confirm('Voulez-vous vraiment désactiver ce client ?');">
+    <form method="POST" action="index.php?page=desactiver_client">
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>"
+    >
 
-        <input type="hidden" name="csrf_token"
-               value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+    <input
+        type="hidden"
+        name="id"
+        value="<?= (int) $client['id_client'] ?>"
+    >
 
-        <button type="submit" class="btn-desactiver">
-            Désactiver
-        </button>
-    </form>
+    <button type="submit" class="btn-desactiver">
+        Desactiver
+    </button>
+</form>
 
 <?php else: ?>
 
-    <form method="POST"
-          action="index.php?page=activer_client&id=<?= (int) $client['id_client'] ?>"
-          onsubmit="return confirm('Voulez-vous réactiver ce client ?');">
+    <form method="POST" action="index.php?page=activer_client">
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>"
+    >
 
-        <input type="hidden" name="csrf_token"
-               value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+    <input
+        type="hidden"
+        name="id"
+        value="<?= (int) $client['id_client'] ?>"
+    >
 
-        <button type="submit" class="btn-activer">
-            Activer
-        </button>
-    </form>
+    <button type="submit" class="btn-activer">
+        Activer
+    </button>
+</form>
 
 <?php endif; ?>
                     </td>

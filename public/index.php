@@ -6,6 +6,7 @@ require_once __DIR__ . '/../config/database.php';
 
 require_once __DIR__ . '/../app/controlleurs/AccueilControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/ClientControlleur.php';
+require_once __DIR__ . '/../app/controlleurs/FournisseurControlleur.php';
 
 // Récupération de la page demandée
 $page = $_GET['page'] ?? 'accueil';
@@ -45,7 +46,19 @@ $routes = [
     'controller' => ClientControlleur::class,
     'method' => 'desactiver',
     'with_pdo' => true
-    ]
+    ],
+
+    'fournisseurs' => [
+    'controller' => FournisseurControlleur::class,
+    'method' => 'index',
+    'with_pdo' => true
+    ],
+
+    'creer_fournisseur' => [
+    'controller' => FournisseurControlleur::class,
+    'method' => 'creer',
+    'with_pdo' => true
+    ],
 ];
 
 // Vérification de l'existence de la route

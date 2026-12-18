@@ -67,14 +67,29 @@
         <td>
             <?= $compte['actif_compte'] ? 'Actif' : 'Inactif' ?>
         </td>
-        <td>
-            <a
-                href="index.php?page=modifier_compte&id=<?= (int) $compte['id_compte'] ?>"
-                class="btn btn-primary"
-            >
-                Modifier
-            </a>
-        </td>
+        
+<td>
+    <a href="index.php?page=modifier_compte&id=<?= (int) $compte['id_compte'] ?>"
+       class="btn btn-primary">
+        Modifier
+    </a>
+
+    <form method="POST" action="index.php?page=changer_statut_compte"
+          style="display: inline;">
+
+        <input type="hidden" name="id"
+               value="<?= (int) $compte['id_compte'] ?>">
+
+        <input type="hidden" name="csrf_token"
+               value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+
+        <button type="submit"
+                class="btn <?= $compte['actif_compte'] ? 'btn-danger' : 'btn-success' ?>">
+            <?= $compte['actif_compte'] ? 'Désactiver' : 'Réactiver' ?>
+        </button>
+    </form>
+</td>
+
     </tr>
 <?php endforeach; ?>
 

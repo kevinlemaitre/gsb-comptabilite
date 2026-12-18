@@ -84,6 +84,12 @@ $routes = [
     'method' => 'modifier',
     'with_pdo' => true
     ],
+
+    'changer_statut_compte' => [
+    'controller' => CompteComptableControlleur::class,
+    'method' => 'changerStatut',
+    'with_pdo' => true
+    ],
 ];
 
 // Vérification de l'existence de la route

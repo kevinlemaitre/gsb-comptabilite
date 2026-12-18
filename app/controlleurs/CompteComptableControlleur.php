@@ -211,4 +211,57 @@ public function modifier()
     require __DIR__ . '/../vues/layouts/main.php';
 }
 
+
+public function changerStatut(): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        header('Location: index.php?page=comptes');
+        exit;
+    }
+
+    $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+    $token = $_POST['csrf_token'] ?? '';
+
+    // Vérification du jeton CSRF
+    if (
+        !isset($_SESSION['csrf_token']) ||
+        !is_string($token) ||
+        !hash_equals($_SESSION['csrf_token'], $token)
+    ) {
+        die('Requête invalide.');
+    }
+
+    if (!$id) {
+        die('Identifiant de compte invalide.');
+    }
+
+    // Vérifier que le compte existe
+    $compte = $this->compte->obtenirParId($id);
+
+    if (!$compte) {
+        die('Compte comptable introuvable.');
+    }
+
+    // Inverser le statut actuel
+    $nouvelEtat = !(bool) $compte['actif_compte'];
+
+    try {
+        $this->compte->changerStatut($id, $nouvelEtat);
+
+        $_SESSION['message_succes'] = $nouvelEtat
+            ? 'Compte réactivé avec succès.'
+            : 'Compte désactivé avec succès.';
+
+        // Renouveler le jeton CSRF
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+        header('Location: index.php?page=comptes');
+        exit;
+
+    } catch (PDOException $e) {
+        die('Une erreur est survenue lors du changement de statut.');
+    }
+}
+
+
 }

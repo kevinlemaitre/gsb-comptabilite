@@ -7,6 +7,7 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../app/controlleurs/AccueilControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/ClientControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/FournisseurControlleur.php';
+require_once __DIR__ . '/../app/controlleurs/CompteComptableControlleur.php';
 
 // Récupération de la page demandée
 $page = $_GET['page'] ?? 'accueil';
@@ -57,6 +58,30 @@ $routes = [
     'creer_fournisseur' => [
     'controller' => FournisseurControlleur::class,
     'method' => 'creer',
+    'with_pdo' => true
+    ],
+
+    'modifier_fournisseur' => [
+    'controller' => FournisseurControlleur::class,
+    'method' => 'modifier',
+    'with_pdo' => true
+    ],
+
+    'comptes' => [
+    'controller' => CompteComptableControlleur::class,
+    'method' => 'index',
+    'with_pdo' => true
+    ],
+
+    'creer_compte' => [
+    'controller' => CompteComptableControlleur::class,
+    'method' => 'creer',
+    'with_pdo' => true
+    ],
+
+    'modifier_compte' => [
+    'controller' => CompteComptableControlleur::class,
+    'method' => 'modifier',
     'with_pdo' => true
     ],
 ];

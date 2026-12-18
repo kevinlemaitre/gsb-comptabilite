@@ -22,6 +22,7 @@
                 <th>Email</th>
                 <th>Téléphone</th>
                 <th>Ville</th>
+                <th>Actions</th>
             </tr>
         </thead>
 
@@ -33,6 +34,7 @@
                     <td><?= htmlspecialchars($fournisseur['email_fournisseur'] ?? '') ?></td>
                     <td><?= htmlspecialchars($fournisseur['telephone_fournisseur'] ?? '') ?></td>
                     <td><?= htmlspecialchars($fournisseur['ville_fournisseur'] ?? '') ?></td>
+                    <td><a href="index.php?page=modifier_fournisseur&id=<?= (int) $fournisseur['id_fournisseur'] ?>">Modifier</a></td>
                 </tr>
             <?php endforeach; ?>
         </tbody>

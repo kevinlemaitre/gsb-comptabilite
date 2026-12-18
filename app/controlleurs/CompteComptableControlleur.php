@@ -1,0 +1,214 @@
+
+<?php
+
+require_once __DIR__ . '/../modeles/CompteComptable.php';
+
+class CompteComptableControlleur
+{
+    private CompteComptable $compte;
+
+    public function __construct(PDO $pdo)
+    {
+        $this->compte = new CompteComptable($pdo);
+    }
+
+    // Afficher les comptes comptables
+    public function index()
+    {
+        $titre = 'Plan Comptable Général';
+
+        $classe = filter_input(INPUT_GET, 'classe', FILTER_VALIDATE_INT);
+        $recherche = trim($_GET['recherche'] ?? '');
+
+        if ($classe !== false && ($classe < 1 || $classe > 7)) {
+            $classe = null;
+        }
+
+        $comptes = $this->compte->obtenirTous(
+            $classe ?: null,
+            $recherche
+        );
+
+        ob_start();
+
+        require __DIR__ . '/../vues/comptes/index.php';
+
+        $contenu = ob_get_clean();
+
+        require __DIR__ . '/../vues/layouts/main.php';
+    }
+
+
+public function creer()
+{
+    $titre = 'Ajouter un compte comptable';
+    $erreurs = [];
+
+    if (!isset($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    $csrfToken = $_SESSION['csrf_token'];
+
+    // Récupération des comptes existants
+    $comptesParents = $this->compte->obtenirTous();
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+        if (
+            !isset($_POST['csrf_token'])
+            || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])
+        ) {
+            die('Erreur : jeton de sécurité invalide.');
+        }
+
+        $numero = trim($_POST['numero_compte'] ?? '');
+        $libelle = trim($_POST['libelle_compte'] ?? '');
+        $classe = filter_var(
+            $_POST['classe'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+        $parent = trim($_POST['compte_parent'] ?? '');
+
+        if ($numero === '') {
+            $erreurs[] = 'Le numéro du compte est obligatoire.';
+        }
+
+        if ($libelle === '') {
+            $erreurs[] = 'Le libellé du compte est obligatoire.';
+        }
+
+        if ($classe === false || $classe < 1 || $classe > 7) {
+            $erreurs[] = 'La classe doit être comprise entre 1 et 7.';
+        }
+
+        if (empty($erreurs)) {
+            try {
+                $this->compte->ajouter([
+                    'numero_compte' => $numero,
+                    'libelle_compte' => $libelle,
+                    'classe' => $classe,
+                    'compte_parent' => $parent !== '' ? $parent : null
+                ]);
+
+                $_SESSION['message_succes'] = 'Le compte comptable a été ajouté.';
+                $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+                header('Location: index.php?page=comptes');
+                exit;
+
+            } catch (PDOException $e) {
+                $erreurs[] = 'Impossible d’ajouter ce compte. Vérifiez son numéro et son compte parent.';
+            }
+        }
+    }
+
+    ob_start();
+
+    require __DIR__ . '/../vues/comptes/creer.php';
+
+    $contenu = ob_get_clean();
+
+    require __DIR__ . '/../vues/layouts/main.php';
+}
+
+
+public function modifier()
+{
+    $titre = 'Modifier un compte comptable';
+    $erreurs = [];
+
+    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+    if (!$id || $id <= 0) {
+        header('Location: index.php?page=comptes');
+        exit;
+    }
+
+    $compte = $this->compte->obtenirParId($id);
+
+    if (!$compte) {
+        header('Location: index.php?page=comptes');
+        exit;
+    }
+
+    if (!isset($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    $csrfToken = $_SESSION['csrf_token'];
+
+    $comptesParents = $this->compte->obtenirTous();
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+        if (
+            !isset($_POST['csrf_token'])
+            || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])
+        ) {
+            die('Erreur : jeton de sécurité invalide.');
+        }
+
+        $numero = trim($_POST['numero_compte'] ?? '');
+        $libelle = trim($_POST['libelle_compte'] ?? '');
+        $classe = filter_var(
+            $_POST['classe'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+        $parent = trim($_POST['compte_parent'] ?? '');
+
+        if ($numero === '') {
+            $erreurs[] = 'Le numéro du compte est obligatoire.';
+        }
+
+        if ($libelle === '') {
+            $erreurs[] = 'Le libellé du compte est obligatoire.';
+        }
+
+        if ($classe === false || $classe < 1 || $classe > 7) {
+            $erreurs[] = 'La classe doit être comprise entre 1 et 7.';
+        }
+
+        if ($parent !== $numero && $parent !== '') {
+            // Le compte ne peut pas être son propre parent.
+        } elseif ($parent === $numero) {
+            $erreurs[] = 'Un compte ne peut pas être son propre parent.';
+        }
+
+        if (empty($erreurs)) {
+            try {
+                $this->compte->modifier($id, [
+                    'numero_compte' => $numero,
+                    'libelle_compte' => $libelle,
+                    'classe' => $classe,
+                    'compte_parent' => $parent !== '' ? $parent : null
+                ]);
+
+                $_SESSION['message_succes'] = 'Le compte comptable a été modifié.';
+                $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+                header('Location: index.php?page=comptes');
+                exit;
+
+            } catch (PDOException $e) {
+                $erreurs[] = 'Impossible de modifier ce compte. Vérifiez son numéro et son compte parent.';
+            }
+        }
+
+        // Conserver les valeurs saisies en cas d'erreur.
+        $compte['numero_compte'] = $numero;
+        $compte['libelle_compte'] = $libelle;
+        $compte['classe'] = $classe !== false ? $classe : '';
+        $compte['compte_parent'] = $parent;
+    }
+
+    ob_start();
+
+    require __DIR__ . '/../vues/comptes/modifier.php';
+
+    $contenu = ob_get_clean();
+
+    require __DIR__ . '/../vues/layouts/main.php';
+}
+
+}

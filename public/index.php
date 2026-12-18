@@ -10,6 +10,8 @@ require_once __DIR__ . '/../app/controlleurs/FournisseurControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/CompteComptableControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/JournalComptableControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/ExerciceComptableControlleur.php';
+require_once __DIR__ . '/../app/controlleurs/UtilisateurControlleur.php';
+require_once __DIR__ . '/../app/controlleurs/AuthentificationControlleur.php';
 
 // Récupération de la page demandée
 $page = $_GET['page'] ?? 'accueil';
@@ -148,7 +150,89 @@ $routes = [
     'with_pdo' => true
     ],
 
+
+    'connexion' => [
+    'controller' => AuthentificationControlleur::class,
+    'method' => 'connexion',
+    'with_pdo' => true
+    ],
+
+    'deconnexion' => [
+    'controller' => AuthentificationControlleur::class,
+    'method' => 'deconnexion',
+    'with_pdo' => true
+    ],
+
+
+    'utilisateurs' => [
+    'controller' => UtilisateurControlleur::class,
+    'method' => 'index',
+    'with_pdo' => true
+    ],
+
+    'creer_utilisateur' => [
+    'controller' => UtilisateurControlleur::class,
+    'method' => 'creer',
+    'with_pdo' => true
+    ],
+
+    'modifier_utilisateur' => [
+    'controller' => UtilisateurControlleur::class,
+    'method' => 'modifier',
+    'with_pdo' => true
+    ],
+
+    'changer_statut_utilisateur' => [
+    'controller' => UtilisateurControlleur::class,
+    'method' => 'changerStatut',
+    'with_pdo' => true
+    ],
 ];
+
+
+$pagesPubliques = ['connexion'];
+
+$rolesAutorises = [
+    'utilisateurs' => ['Administrateur'],
+    'creer_utilisateur' => ['Administrateur'],
+    'modifier_utilisateur' => ['Administrateur'],
+    'changer_statut_utilisateur' => ['Administrateur'],
+
+    'comptes' => ['Administrateur'],
+    'creer_compte' => ['Administrateur'],
+    'modifier_compte' => ['Administrateur'],
+    'changer_statut_compte' => ['Administrateur'],
+
+    'journaux' => ['Administrateur', 'Responsable financier'],
+    'creer_journal' => ['Administrateur'],
+    'modifier_journal' => ['Administrateur'],
+    'changer_statut_journal' => ['Administrateur'],
+
+    'exercices' => ['Administrateur', 'Responsable financier'],
+    'creer_exercice' => ['Administrateur'],
+    'modifier_exercice' => ['Administrateur'],
+    'changer_statut_exercice' => ['Administrateur'],
+    'cloturer_exercice' => ['Administrateur']
+];
+
+$page = $_GET['page'] ?? 'accueil';
+
+if (!in_array($page, $pagesPubliques, true)) {
+    if (empty($_SESSION['utilisateur'])) {
+        header('Location: index.php?page=connexion');
+        exit;
+    }
+}
+
+if (isset($rolesAutorises[$page])) {
+    $role = $_SESSION['utilisateur']['role'] ?? '';
+
+    if (!in_array($role, $rolesAutorises[$page], true)) {
+        http_response_code(403);
+        exit('Accès interdit : vous ne possédez pas les droits nécessaires.');
+    }
+}
+
 
 // Vérification de l'existence de la route
 if (isset($routes[$page])) {

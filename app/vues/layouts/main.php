@@ -23,8 +23,37 @@
     <a href="index.php?page=comptes">Comptes comptables</a>
     <a href="index.php?page=journaux">Journaux comptables</a>
     <a href="index.php?page=exercices">Exercices comptables</a>
-    <a href="#">Factures</a>
-    <a href="#">Comptabilité</a>
+
+<?php if (isset($_SESSION['utilisateur'])): ?>
+
+    <p>
+        Connecté en tant que :
+        <?= htmlspecialchars(
+            $_SESSION['utilisateur']['prenom_utilisateur'] . ' ' .
+            $_SESSION['utilisateur']['nom_utilisateur']
+        ) ?>
+        (<?= htmlspecialchars($_SESSION['utilisateur']['role']) ?>)
+    </p>
+
+    <?php if ($_SESSION['utilisateur']['role'] === 'Administrateur'): ?>
+        <a href="index.php?page=utilisateurs">
+            Gestion des utilisateurs
+        </a>
+    <?php endif; ?>
+
+    <form method="POST" action="index.php?page=deconnexion">
+        <input type="hidden" name="csrf_token"
+            value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+
+        <button type="submit">Déconnexion</button>
+    </form>
+
+<?php else: ?>
+
+    <a href="index.php?page=connexion">Connexion</a>
+
+<?php endif; ?>
+
     </nav>
 
     <main>

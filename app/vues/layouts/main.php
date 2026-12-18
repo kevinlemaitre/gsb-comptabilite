@@ -21,6 +21,7 @@
     <a href="index.php?page=clients">Clients</a>
     <a href="index.php?page=fournisseurs">Fournisseurs</a>
     <a href="index.php?page=comptes">Comptes comptables</a>
+    <a href="index.php?page=journaux">Journaux comptables</a>
     <a href="#">Factures</a>
     <a href="#">Comptabilité</a>
     </nav>

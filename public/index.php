@@ -8,6 +8,7 @@ require_once __DIR__ . '/../app/controlleurs/AccueilControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/ClientControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/FournisseurControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/CompteComptableControlleur.php';
+require_once __DIR__ . '/../app/controlleurs/JournalComptableControlleur.php';
 
 // Récupération de la page demandée
 $page = $_GET['page'] ?? 'accueil';
@@ -88,6 +89,24 @@ $routes = [
     'changer_statut_compte' => [
     'controller' => CompteComptableControlleur::class,
     'method' => 'changerStatut',
+    'with_pdo' => true
+    ],
+
+    'journaux' => [
+    'controller' => JournalComptableControlleur::class,
+    'method' => 'index',
+    'with_pdo' => true
+    ],
+
+    'creer_journal' => [
+    'controller' => JournalComptableControlleur::class,
+    'method' => 'creer',
+    'with_pdo' => true
+    ],
+
+    'modifier_journal' => [
+    'controller' => JournalComptableControlleur::class,
+    'method' => 'modifier',
     'with_pdo' => true
     ],
 ];

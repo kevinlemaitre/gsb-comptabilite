@@ -20,8 +20,11 @@ require_once __DIR__ . '/../app/controlleurs/ExerciceComptableControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/UtilisateurControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/AuthentificationControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/FactureClientControlleur.php';
+require_once __DIR__ . '/../app/controlleurs/FactureFournisseurControlleur.php';
 
 require_once __DIR__ . '/../app/modeles/FactureClient.php';
+require_once __DIR__ . '/../app/modeles/FactureFournisseur.php';
+
 
 // Récupération de la page demandée
 $page = $_GET['page'] ?? 'accueil';
@@ -221,6 +224,30 @@ $routes = [
     'method' => 'details',
     'with_pdo' => true
     ],
+
+    'factures_fournisseurs' => [
+    'controller' => FactureFournisseurControlleur::class,
+    'method' => 'index',
+    'with_pdo' => true
+    ],
+
+    'creer_facture_fournisseur' => [
+    'controller' => FactureFournisseurControlleur::class,
+    'method' => 'creer',
+    'with_pdo' => true
+    ],
+
+    'modifier_facture_fournisseur' => [
+    'controller' => FactureFournisseurControlleur::class,
+    'method' => 'modifier',
+    'with_pdo' => true
+    ],
+
+    'details_facture_fournisseur' => [
+    'controller' => FactureFournisseurControlleur::class,
+    'method' => 'details',
+    'with_pdo' => true
+    ],
 ];
 
 
@@ -251,7 +278,28 @@ $rolesAutorises = [
     'factures_clients' => ['Administrateur', 'Comptable'],
     'creer_facture_client' => ['Administrateur', 'Comptable'],
     'modifier_facture_client' => ['Administrateur', 'Comptable'],
-    'details_facture_client' => ['Administrateur', 'Comptable', 'Responsable financier']
+    'details_facture_client' => ['Administrateur', 'Comptable', 'Responsable financier'],
+
+    'factures_fournisseurs' => [
+    'Administrateur',
+    'Comptable'
+    ],
+
+    'creer_facture_fournisseur' => [
+    'Administrateur',
+    'Comptable'
+    ],
+
+    'modifier_facture_fournisseur' => [
+    'Administrateur',
+    'Comptable'
+    ],
+
+    'details_facture_fournisseur' => [
+    'Administrateur',
+    'Comptable',
+    'Responsable financier'
+    ]
 ];
 
 $page = $_GET['page'] ?? 'accueil';

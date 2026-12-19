@@ -23,6 +23,7 @@ require_once __DIR__ . '/../app/controlleurs/FactureClientControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/FactureFournisseurControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/PaiementClientControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/PaiementFournisseurControlleur.php';
+require_once __DIR__ . '/../app/controlleurs/EcritureComptableControlleur.php';
 
 require_once __DIR__ . '/../app/modeles/FactureClient.php';
 require_once __DIR__ . '/../app/modeles/FactureFournisseur.php';
@@ -285,6 +286,24 @@ $routes = [
     'controller' => PaiementFournisseurControlleur::class,
     'method' => 'historique',
     'with_pdo' => true
+    ],
+
+    'ecritures' => [
+    'controller' => EcritureComptableControlleur::class,
+    'method' => 'index',
+    'with_pdo' => true
+    ],
+
+    'details_ecriture' => [
+    'controller' => EcritureComptableControlleur::class,
+    'method' => 'details',
+    'with_pdo' => true
+    ],
+
+    'valider_ecriture' => [
+    'controller' => EcritureComptableControlleur::class,
+    'method' => 'valider',
+    'with_pdo' => true
     ]
 ];
 
@@ -371,6 +390,23 @@ $rolesAutorises = [
     'Administrateur',
     'Comptable',
     'Responsable financier'
+    ],
+
+    'ecritures' => [
+        'Administrateur',
+        'Comptable',
+        'Responsable financier'
+    ],
+
+    'details_ecriture' => [
+        'Administrateur',
+        'Comptable',
+        'Responsable financier'
+    ],
+
+    'valider_ecriture' => [
+        'Administrateur',
+        'Comptable'
     ]
 ];
 

@@ -27,6 +27,7 @@
     <a href="index.php?page=factures_fournisseurs">Factures fournisseurs</a>
     <a href="index.php?page=paiements_clients">Paiements clients</a>
     <a href="index.php?page=paiements_fournisseurs"> Paiements fournisseurs</a>
+    <a href="index.php?page=ecritures">Écritures comptables</a>
 
 <?php if (isset($_SESSION['utilisateur'])): ?>
 

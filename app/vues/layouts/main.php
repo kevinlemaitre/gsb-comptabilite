@@ -25,6 +25,7 @@
     <a href="index.php?page=exercices">Exercices comptables</a>
     <a href="index.php?page=factures_clients">Factures clients</a>
     <a href="index.php?page=factures_fournisseurs">Factures fournisseurs</a>
+    <a href="index.php?page=paiements_clients">Paiements clients</a>
 
 <?php if (isset($_SESSION['utilisateur'])): ?>
 

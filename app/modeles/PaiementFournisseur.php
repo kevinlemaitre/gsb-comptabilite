@@ -468,6 +468,21 @@ class PaiementFournisseur
 
             $idPaiement = (int) $this->pdo->lastInsertId();
 
+            // Met à jour le statut si la facture est intégralement réglée.
+            $nouveauTotalPaye = $totalPaye + $montantCentimes;
+
+            if ($nouveauTotalPaye >= $totalFacture) {
+                $requete = $this->pdo->prepare("
+                 UPDATE FACTURE_FOURNISSEUR
+                SET statut_fournisseur = 'PAYEE'
+                WHERE id_facture_fournisseur = :id
+    ");
+
+    $requete->execute([
+        'id' => $idFacture
+    ]);
+}
+
             $this->pdo->commit();
 
             return $idPaiement;

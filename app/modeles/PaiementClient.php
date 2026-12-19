@@ -472,6 +472,21 @@ class PaiementClient
 
             $idPaiement = (int) $this->pdo->lastInsertId();
 
+            // Met à jour le statut si la facture est intégralement réglée.
+            $nouveauTotalPaye = $totalPaye + $montantCentimes;
+
+            if ($nouveauTotalPaye >= $totalFacture) {
+                $requete = $this->pdo->prepare("
+                    UPDATE FACTURE_CLIENT
+                    SET statut_client = 'PAYEE'
+                    WHERE id_facture_client = :id
+            ");
+
+    $requete->execute([
+        'id' => $idFacture
+    ]);
+}
+
             $this->pdo->commit();
 
             return $idPaiement;

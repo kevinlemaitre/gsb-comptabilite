@@ -58,7 +58,9 @@
                         <td><?= htmlspecialchars($journal['type_journal']) ?></td>
 
                         <td>
-                            <?= $journal['actif_journal'] ? 'Actif' : 'Inactif' ?>
+                            <span class="<?= $journal['actif_journal'] ? 'statut-actif' : 'statut-inactif' ?>">
+                                <?= $journal['actif_journal'] ? 'Actif' : 'Inactif' ?>
+                            </span>
                         </td>
 
                         

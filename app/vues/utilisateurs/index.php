@@ -57,7 +57,9 @@
                     <td><?= htmlspecialchars($utilisateur['date_creation']) ?></td>
 
                     <td>
-                        <?= $utilisateur['actif_utilisateur'] ? 'Actif' : 'Inactif' ?>
+                        <span class="<?= $utilisateur['actif_utilisateur'] ? 'statut-actif' : 'statut-inactif' ?>">
+                            <?= $utilisateur['actif_utilisateur'] ? 'Actif' : 'Inactif' ?>
+                        </span>
                     </td>
 
                     <td>

@@ -22,6 +22,7 @@ require_once __DIR__ . '/../app/controlleurs/AuthentificationControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/FactureClientControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/FactureFournisseurControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/PaiementClientControlleur.php';
+require_once __DIR__ . '/../app/controlleurs/PaiementFournisseurControlleur.php';
 
 require_once __DIR__ . '/../app/modeles/FactureClient.php';
 require_once __DIR__ . '/../app/modeles/FactureFournisseur.php';
@@ -266,6 +267,24 @@ $routes = [
         'controller' => PaiementClientControlleur::class,
         'method' => 'historique',
         'with_pdo' => true
+    ],
+
+    'paiements_fournisseurs' => [
+    'controller' => PaiementFournisseurControlleur::class,
+    'method' => 'index',
+    'with_pdo' => true
+    ],
+
+    'creer_paiement_fournisseur' => [
+    'controller' => PaiementFournisseurControlleur::class,
+    'method' => 'creer',
+    'with_pdo' => true
+    ],
+
+    'historique_paiements_fournisseur' => [
+    'controller' => PaiementFournisseurControlleur::class,
+    'method' => 'historique',
+    'with_pdo' => true
     ]
 ];
 
@@ -335,6 +354,23 @@ $rolesAutorises = [
         'Administrateur',
         'Comptable',
         'Responsable financier'
+    ],
+
+    'paiements_fournisseurs' => [
+    'Administrateur',
+    'Comptable',
+    'Responsable financier'
+    ],
+
+    'creer_paiement_fournisseur' => [
+    'Administrateur',
+    'Comptable'
+    ],
+
+    'historique_paiements_fournisseur' => [
+    'Administrateur',
+    'Comptable',
+    'Responsable financier'
     ]
 ];
 

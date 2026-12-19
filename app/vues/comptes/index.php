@@ -65,7 +65,9 @@
         <td><?= (int) $compte['classe'] ?></td>
         <td><?= htmlspecialchars($compte['compte_parent'] ?? '') ?></td>
         <td>
-            <?= $compte['actif_compte'] ? 'Actif' : 'Inactif' ?>
+            <span class="<?= $compte['actif_compte'] ? 'statut-actif' : 'statut-inactif' ?>">
+                <?= $compte['actif_compte'] ? 'Actif' : 'Inactif' ?>
+            </span>
         </td>
         
 <td>

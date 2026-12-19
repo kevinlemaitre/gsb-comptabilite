@@ -6,7 +6,7 @@ $e = fn($valeur) => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
 <h1>Factures clients</h1>
 
 <p>
-    <a href="index.php?page=creer_facture_client">
+<a href="index.php?page=creer_facture_client" class="btn">
         + Nouvelle facture
     </a>
 </p>
@@ -57,15 +57,26 @@ $e = fn($valeur) => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
                     <td><?= $e($facture['date_emission_client']) ?></td>
                     <td><?= $e($facture['date_echeance_client']) ?></td>
                     <td><?= number_format((float) $facture['montant_ttc_client'], 2, ',', ' ') ?> €</td>
-                    <td><?= $e($facture['statut_client']) ?></td>
                     <td>
-                        <a href="index.php?page=details_facture_client&id=<?= (int) $facture['id_facture_client'] ?>">
+                        <?php
+                        $classeStatutFacture = match ($facture['statut_client']) {
+                            'VALIDEE' => 'badge-validee',
+                            'ANNULEE' => 'badge-annulee',
+                            default => 'badge-brouillon',
+                        };
+                        ?>
+                        <span class="<?= $classeStatutFacture ?>">
+                            <?= $e($facture['statut_client']) ?>
+                        </span>
+                    </td>
+                    <td>
+                        <a href="index.php?page=details_facture_client&id=<?= (int) $facture['id_facture_client'] ?>" class="btn btn-sm">
                             Consulter
                         </a>
 
                         <?php if ($facture['statut_client'] === 'BROUILLON'): ?>
                             |
-                            <a href="index.php?page=modifier_facture_client&id=<?= (int) $facture['id_facture_client'] ?>">
+                            <a href="index.php?page=modifier_facture_client&id=<?= (int) $facture['id_facture_client'] ?>" class="btn btn-secondary btn-sm">
                                 Modifier
                             </a>
                         <?php endif; ?>

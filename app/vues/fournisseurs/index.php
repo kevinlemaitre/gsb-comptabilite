@@ -1,11 +1,11 @@
-<h1>Gestion des fournisseurs</h1>
-
-<a href="index.php?page=creer_fournisseur" class="btn-activer">
-    + Ajouter un fournisseur
-</a>
-
-<div class="actions-page">
-    <p>Retrouvez ici la liste de vos fournisseurs.</p>
+<div class="page-header">
+    <div>
+        <h1>Gestion des fournisseurs</h1>
+        <p>Retrouvez ici la liste de vos fournisseurs.</p>
+    </div>
+    <a href="index.php?page=creer_fournisseur" class="btn">
+        + Ajouter un fournisseur
+    </a>
 </div>
 
 <?php if (empty($fournisseurs)): ?>
@@ -34,7 +34,11 @@
                     <td><?= htmlspecialchars($fournisseur['email_fournisseur'] ?? '') ?></td>
                     <td><?= htmlspecialchars($fournisseur['telephone_fournisseur'] ?? '') ?></td>
                     <td><?= htmlspecialchars($fournisseur['ville_fournisseur'] ?? '') ?></td>
-                    <td><a href="index.php?page=modifier_fournisseur&id=<?= (int) $fournisseur['id_fournisseur'] ?>">Modifier</a></td>
+                    <td>
+                        <a href="index.php?page=modifier_fournisseur&id=<?= (int) $fournisseur['id_fournisseur'] ?>" class="btn">
+                            Modifier
+                        </a>
+                    </td>
                 </tr>
             <?php endforeach; ?>
         </tbody>

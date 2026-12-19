@@ -60,7 +60,17 @@
                     </td>
 
                     <td>
-                        <?= htmlspecialchars($exercice['statut_exercice']) ?>
+                        <?php
+                        $classeStatutExercice = match ($exercice['statut_exercice']) {
+                            'OUVERT' => 'statut-actif',
+                            'INACTIF' => 'statut-inactif',
+                            'CLOTURE' => 'badge-cloturee',
+                            default => 'badge-brouillon',
+                        };
+                        ?>
+                        <span class="<?= $classeStatutExercice ?>">
+                            <?= htmlspecialchars($exercice['statut_exercice']) ?>
+                        </span>
                     </td>
 
                     <td>
@@ -91,7 +101,7 @@
                                 <input type="hidden" name="statut"
                                     value="<?= $exercice['statut_exercice'] === 'OUVERT' ? 'INACTIF' : 'OUVERT' ?>">
 
-                                <button type="submit">
+                                <button type="submit" class="<?= $exercice['statut_exercice'] === 'OUVERT' ? 'btn-desactiver' : 'btn-activer' ?>">
                                     <?= $exercice['statut_exercice'] === 'OUVERT' ? 'Désactiver' : 'Réactiver' ?>
                                 </button>
                             </form>

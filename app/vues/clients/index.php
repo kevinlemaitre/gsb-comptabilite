@@ -86,7 +86,7 @@
                     <td><?= htmlspecialchars($client['ville_client'] ?? 'Valeur manquante', ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?php if ($client['actif_client']): ?><span class="statut-actif">Actif</span><?php else: ?><span class="statut-inactif">Inactif</span><?php endif; ?></td>
                     <td>
-                        <a href="index.php?page=modifier_client&id=<?= (int) $client['id_client'] ?> "class="btn">Modifier</a>
+                        <a href="index.php?page=modifier_client&id=<?= (int) $client['id_client'] ?>" class="btn">Modifier</a>
                         <?php if ($client['actif_client']): ?>
 
     <form method="POST" action="index.php?page=desactiver_client">

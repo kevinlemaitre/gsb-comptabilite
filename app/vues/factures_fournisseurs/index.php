@@ -98,19 +98,19 @@
                             </td>
 
                             <td>
-                                <span class="badge">
+                                <span class="badge-<?= strtolower(htmlspecialchars($facture['statut_fournisseur'])) ?>">
                                     <?= htmlspecialchars($facture['statut_fournisseur']) ?>
                                 </span>
                             </td>
 
                             <td>
-                                <a href="index.php?page=details_facture_fournisseur&id=<?= (int) $facture['id_facture_fournisseur'] ?>">
+                                <a href="index.php?page=details_facture_fournisseur&id=<?= (int) $facture['id_facture_fournisseur'] ?>" class="btn btn-sm">
                                     Détails
                                 </a>
 
                                 <?php if ($facture['statut_fournisseur'] === 'BROUILLON'): ?>
                                     |
-                                    <a href="index.php?page=modifier_facture_fournisseur&id=<?= (int) $facture['id_facture_fournisseur'] ?>">
+                                    <a href="index.php?page=modifier_facture_fournisseur&id=<?= (int) $facture['id_facture_fournisseur'] ?>" class="btn btn-secondary btn-sm">
                                         Modifier
                                     </a>
                                 <?php endif; ?>

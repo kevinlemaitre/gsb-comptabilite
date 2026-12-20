@@ -4,6 +4,11 @@
     <p>Consultation des écritures comptables validées.</p>
 </div>
 
+<a href="index.php?page=export_journal_pdf"
+   class="btn btn-primary">
+    Exporter le journal en PDF
+</a>
+
 <div class="table-container">
     <table>
         <thead>

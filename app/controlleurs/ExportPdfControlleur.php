@@ -69,4 +69,24 @@ public function factureFournisseur(): void
     );
 }
 
+public function journalComptable(): void
+{
+    require_once __DIR__ . '/../modeles/EcritureComptable.php';
+
+    $ecriture = new EcritureComptable($this->pdo);
+
+    $mouvements = $ecriture->obtenirJournalComptable();
+
+    ob_start();
+    require __DIR__ . '/../vues/pdf/journal_comptable.php';
+    $html = ob_get_clean();
+
+    PdfService::generer(
+        $html,
+        'journal-comptable.pdf',
+        'A4',
+        'landscape'
+    );
+}
+
 }

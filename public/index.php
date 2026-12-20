@@ -345,6 +345,12 @@ $routes = [
     'controller' => ExportPdfControlleur::class,
     'method' => 'factureFournisseur',
     'with_pdo' => true
+    ],
+
+    'export_journal_pdf' => [
+    'controller' => ExportPdfControlleur::class,
+    'method' => 'journalComptable',
+    'with_pdo' => true
     ]
 ];
 

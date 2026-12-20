@@ -41,7 +41,9 @@
 
         <p>
             <strong>Statut :</strong>
-            <?= htmlspecialchars($ecriture['statut_ecriture']) ?>
+            <span class="<?= $ecriture['statut_ecriture'] === 'VALIDE' ? 'statut-actif' : 'badge-brouillon' ?>">
+                <?= htmlspecialchars($ecriture['statut_ecriture']) ?>
+            </span>
         </p>
 
         <p>

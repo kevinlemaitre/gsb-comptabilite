@@ -53,7 +53,9 @@
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($ecriture['statut_ecriture']) ?>
+                                <span class="<?= $ecriture['statut_ecriture'] === 'VALIDE' ? 'statut-actif' : 'badge-brouillon' ?>">
+                                    <?= htmlspecialchars($ecriture['statut_ecriture']) ?>
+                                </span>
                             </td>
 
                             <td>

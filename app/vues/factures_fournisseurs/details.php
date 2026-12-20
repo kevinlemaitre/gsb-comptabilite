@@ -73,7 +73,7 @@
             <tr>
                 <th>Statut</th>
                 <td>
-                    <span class="badge">
+                    <span class="badge-<?= strtolower(htmlspecialchars($facture['statut_fournisseur'])) ?>">
                         <?= htmlspecialchars($facture['statut_fournisseur']) ?>
                     </span>
                 </td>
@@ -135,7 +135,11 @@
 
             <tr>
                 <th>Statut de l'écriture</th>
-                <td><?= htmlspecialchars($facture['statut_ecriture']) ?></td>
+                <td>
+                    <span class="<?= $facture['statut_ecriture'] === 'VALIDE' ? 'statut-actif' : 'badge-brouillon' ?>">
+                        <?= htmlspecialchars($facture['statut_ecriture']) ?>
+                    </span>
+                </td>
             </tr>
         </tbody>
     </table>

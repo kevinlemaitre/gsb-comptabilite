@@ -32,7 +32,14 @@ $e = fn($valeur) => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
     </tr>
     <tr>
         <th>Statut</th>
-        <td><?= $e($facture['statut_client']) ?></td>
+        <?php
+        $classeStatutClient = match ($facture['statut_client']) {
+            'VALIDEE' => 'badge-validee',
+            'ANNULEE' => 'badge-annulee',
+            default => 'badge-brouillon',
+        };
+        ?>
+        <td><span class="<?= $classeStatutClient ?>"><?= $e($facture['statut_client']) ?></span></td>
     </tr>
 </table>
 
@@ -59,7 +66,10 @@ $e = fn($valeur) => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
     Pièce : <?= $e($facture['numero_piece']) ?><br>
     Date : <?= $e($facture['date_ecriture']) ?><br>
     Libellé : <?= $e($facture['libelle_ecriture']) ?><br>
-    Statut : <?= $e($facture['statut_ecriture']) ?>
+    Statut :
+    <span class="<?= $facture['statut_ecriture'] === 'VALIDE' ? 'statut-actif' : 'badge-brouillon' ?>">
+        <?= $e($facture['statut_ecriture']) ?>
+    </span>
 </p>
 
 <table>

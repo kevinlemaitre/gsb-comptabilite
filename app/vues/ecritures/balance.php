@@ -4,6 +4,13 @@
     <p>Synthèse des mouvements et des soldes des comptes comptables.</p>
 </div>
 
+<a
+    href="index.php?page=export_balance_pdf"
+    class="btn btn-primary"
+>
+    Exporter la balance en PDF
+</a>
+
 <div class="table-container">
     <table>
         <thead>

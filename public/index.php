@@ -357,6 +357,12 @@ $routes = [
     'controller' => ExportPdfControlleur::class,
     'method' => 'grandLivre',
     'with_pdo' => true
+    ],
+
+    'export_balance_pdf' => [
+    'controller' => ExportPdfControlleur::class,
+    'method' => 'balanceGenerale',
+    'with_pdo' => true
     ]
 ];
 
@@ -421,7 +427,9 @@ $rolesAutorises = [
 
     'export_journal_pdf' => ['Administrateur', 'Comptable'],
 
-    'export_grand_livre_pdf' => ['Administrateur', 'Comptable']
+    'export_grand_livre_pdf' => ['Administrateur', 'Comptable'],
+
+    'export_balance_pdf' => ['Administrateur', 'Comptable', 'Responsable financier']
 
 ];
 

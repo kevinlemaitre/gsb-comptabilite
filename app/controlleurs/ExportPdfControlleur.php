@@ -126,4 +126,48 @@ public function grandLivre(): void
 }
 
 
+public function balanceGenerale(): void
+{
+    require_once __DIR__ . '/../modeles/EcritureComptable.php';
+
+    $ecriture = new EcritureComptable($this->pdo);
+
+    $balance = $ecriture->obtenirBalanceGenerale();
+
+    $totalDebit = 0;
+    $totalCredit = 0;
+    $totalSoldeDebiteur = 0;
+    $totalSoldeCrediteur = 0;
+
+    foreach ($balance as &$ligne) {
+        $debit = (float) $ligne['total_debit'];
+        $credit = (float) $ligne['total_credit'];
+
+        $ligne['solde_debiteur'] = max(0, $debit - $credit);
+        $ligne['solde_crediteur'] = max(0, $credit - $debit);
+
+        $totalDebit += $debit;
+        $totalCredit += $credit;
+
+        $totalSoldeDebiteur += $ligne['solde_debiteur'];
+        $totalSoldeCrediteur += $ligne['solde_crediteur'];
+    }
+
+    unset($ligne);
+
+    $equilibree = round($totalDebit, 2) === round($totalCredit, 2);
+
+    ob_start();
+    require __DIR__ . '/../vues/pdf/balance_generale.php';
+    $html = ob_get_clean();
+
+    PdfService::generer(
+        $html,
+        'balance-generale.pdf',
+        'A4',
+        'landscape'
+    );
+}
+
+
 }

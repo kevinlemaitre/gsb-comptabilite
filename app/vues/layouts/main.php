@@ -29,6 +29,7 @@
     <a href="index.php?page=paiements_fournisseurs"> Paiements fournisseurs</a>
     <a href="index.php?page=ecritures">Écritures comptables</a>
     <a href="index.php?page=journal_comptable">Journal comptable</a>
+    <a href="index.php?page=grand_livre">Grand livre</a>
 
 <?php if (isset($_SESSION['utilisateur'])): ?>
 

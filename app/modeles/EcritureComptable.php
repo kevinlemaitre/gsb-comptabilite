@@ -358,4 +358,43 @@ public function valider(int $idEcriture): array
         ];
     }
 }
+
+
+public function obtenirGrandLivreParCompte(int $idCompte): array
+{
+    $requete = $this->pdo->prepare("
+        SELECT
+            e.id_ecriture,
+            e.numero_piece,
+            e.date_ecriture,
+            e.libelle_ecriture,
+            j.code_journal,
+            cc.numero_compte,
+            cc.libelle_compte,
+            le.libelle_ligne,
+            le.montant_debit,
+            le.montant_credit
+        FROM LIGNE_ECRITURE le
+        INNER JOIN ECRITURE_COMPTABLE e
+            ON le.id_ecriture = e.id_ecriture
+        INNER JOIN JOURNAL_COMPTABLE j
+            ON e.id_journal = j.id_journal
+        INNER JOIN COMPTE_COMPTABLE cc
+            ON le.id_compte = cc.id_compte
+        WHERE
+            e.statut_ecriture = 'VALIDE'
+            AND le.id_compte = :id_compte
+        ORDER BY
+            e.date_ecriture ASC,
+            e.id_ecriture ASC,
+            le.ordre_ligne ASC
+    ");
+
+    $requete->execute([
+        'id_compte' => $idCompte
+    ]);
+
+    return $requete->fetchAll(PDO::FETCH_ASSOC);
+}
+
 }

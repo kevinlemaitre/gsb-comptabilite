@@ -25,6 +25,7 @@ require_once __DIR__ . '/../app/controlleurs/PaiementClientControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/PaiementFournisseurControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/EcritureComptableControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/ConsultationJournalControlleur.php';
+require_once __DIR__ . '/../app/controlleurs/GrandLivreControlleur.php';
 
 require_once __DIR__ . '/../app/modeles/FactureClient.php';
 require_once __DIR__ . '/../app/modeles/FactureFournisseur.php';
@@ -311,6 +312,12 @@ $routes = [
     'controller' => ConsultationJournalControlleur::class,
     'method' => 'index',
     'with_pdo' => true
+    ],
+
+    'grand_livre' => [
+    'controller' => GrandLivreControlleur::class,
+    'method' => 'index',
+    'with_pdo' => true
     ]
 ];
 
@@ -417,6 +424,12 @@ $rolesAutorises = [
     ],
 
     'journal_comptable' => [
+    'Administrateur',
+    'Comptable',
+    'Responsable financier'
+    ],
+
+    'grand_livre' => [
     'Administrateur',
     'Comptable',
     'Responsable financier'

@@ -4,6 +4,17 @@
     <p>Consultation des mouvements par compte comptable.</p>
 </div>
 
+<?php if (!empty($compteSelectionne)): ?>
+
+    <a
+        href="index.php?page=export_grand_livre_pdf&id_compte=<?= (int) $compteSelectionne['id_compte'] ?>"
+        class="btn btn-primary"
+    >
+        Exporter le grand livre en PDF
+    </a>
+
+<?php endif; ?>
+
 <div class="form-container">
     <form method="GET" action="index.php">
         <input type="hidden" name="page" value="grand_livre">

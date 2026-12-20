@@ -89,4 +89,41 @@ public function journalComptable(): void
     );
 }
 
+
+public function grandLivre(): void
+{
+    require_once __DIR__ . '/../modeles/EcritureComptable.php';
+    require_once __DIR__ . '/../modeles/CompteComptable.php';
+
+    $id = filter_input(INPUT_GET, 'id_compte', FILTER_VALIDATE_INT);
+
+    if (!$id || $id <= 0) {
+        http_response_code(400);
+        exit('Identifiant de compte invalide.');
+    }
+
+    $compteModel = new CompteComptable($this->pdo);
+    $compte = $compteModel->obtenirParId($id);
+
+    if (!$compte) {
+        http_response_code(404);
+        exit('Compte comptable introuvable.');
+    }
+
+    $ecriture = new EcritureComptable($this->pdo);
+    $mouvements = $ecriture->obtenirGrandLivreParCompte($id);
+
+    ob_start();
+    require __DIR__ . '/../vues/pdf/grand_livre.php';
+    $html = ob_get_clean();
+
+    PdfService::generer(
+        $html,
+        'grand-livre-' . $compte['numero_compte'] . '.pdf',
+        'A4',
+        'landscape'
+    );
+}
+
+
 }

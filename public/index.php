@@ -351,6 +351,12 @@ $routes = [
     'controller' => ExportPdfControlleur::class,
     'method' => 'journalComptable',
     'with_pdo' => true
+    ],
+
+    'export_grand_livre_pdf' => [
+    'controller' => ExportPdfControlleur::class,
+    'method' => 'grandLivre',
+    'with_pdo' => true
     ]
 ];
 
@@ -411,7 +417,11 @@ $rolesAutorises = [
 
     'export_facture_client_pdf' => ['Administrateur', 'Comptable'],
 
-    'export_facture_fournisseur_pdf' => ['Administrateur', 'Comptable']
+    'export_facture_fournisseur_pdf' => ['Administrateur', 'Comptable'],
+
+    'export_journal_pdf' => ['Administrateur', 'Comptable'],
+
+    'export_grand_livre_pdf' => ['Administrateur', 'Comptable']
 
 ];
 

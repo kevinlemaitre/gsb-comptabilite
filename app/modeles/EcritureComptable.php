@@ -423,4 +423,157 @@ public function obtenirBalanceGenerale(): array
     return $requete->fetchAll(PDO::FETCH_ASSOC);
 }
 
+
+
+public function obtenirIndicateursTableauBord(?int $idExercice = null): array
+{
+    $sql = "
+        SELECT
+            SUM(CASE
+                WHEN cc.numero_compte LIKE '707%'
+                THEN le.montant_credit - le.montant_debit
+                ELSE 0
+            END) AS chiffre_affaires,
+
+            SUM(CASE
+                WHEN cc.numero_compte LIKE '607%'
+                THEN le.montant_debit - le.montant_credit
+                ELSE 0
+            END) AS total_achats,
+
+            SUM(CASE
+                WHEN cc.numero_compte LIKE '512%'
+                THEN le.montant_debit - le.montant_credit
+                ELSE 0
+            END) AS tresorerie,
+
+            SUM(CASE
+                WHEN cc.numero_compte LIKE '411%'
+                THEN le.montant_debit - le.montant_credit
+                ELSE 0
+            END) AS creances_clients,
+
+            SUM(CASE
+                WHEN cc.numero_compte LIKE '401%'
+                THEN le.montant_credit - le.montant_debit
+                ELSE 0
+            END) AS dettes_fournisseurs
+
+        FROM LIGNE_ECRITURE le
+        INNER JOIN ECRITURE_COMPTABLE e
+            ON le.id_ecriture = e.id_ecriture
+        INNER JOIN COMPTE_COMPTABLE cc
+            ON le.id_compte = cc.id_compte
+
+        WHERE e.statut_ecriture = 'VALIDE'
+    ";
+
+    if ($idExercice !== null) {
+        $sql .= " AND e.id_exercice = :id_exercice";
+    }
+
+    $requete = $this->pdo->prepare($sql);
+
+    if ($idExercice !== null) {
+        $requete->execute([
+            'id_exercice' => $idExercice
+        ]);
+    } else {
+        $requete->execute();
+    }
+
+    $resultat = $requete->fetch(PDO::FETCH_ASSOC);
+
+    return [
+        'chiffre_affaires' => (float) ($resultat['chiffre_affaires'] ?? 0),
+        'total_achats' => (float) ($resultat['total_achats'] ?? 0),
+        'tresorerie' => (float) ($resultat['tresorerie'] ?? 0),
+        'creances_clients' => (float) ($resultat['creances_clients'] ?? 0),
+        'dettes_fournisseurs' => (float) ($resultat['dettes_fournisseurs'] ?? 0)
+    ];
+}
+
+
+public function obtenirIndicateursFactures(?int $idExercice = null): array
+{
+    // Factures clients
+    $sqlClients = "
+        SELECT
+            COUNT(*) AS nombre_impayees,
+            COALESCE(SUM(
+                fc.montant_ttc_client - COALESCE(p.total_paye, 0)
+            ), 0) AS reste_total
+        FROM FACTURE_CLIENT fc
+        INNER JOIN ECRITURE_COMPTABLE e
+            ON fc.id_ecriture = e.id_ecriture
+        LEFT JOIN (
+            SELECT
+                id_facture_client,
+                SUM(montant_paiement_client) AS total_paye
+            FROM PAIEMENT_CLIENT
+            GROUP BY id_facture_client
+        ) p ON fc.id_facture_client = p.id_facture_client
+        WHERE e.statut_ecriture = 'VALIDE'
+        AND fc.montant_ttc_client > COALESCE(p.total_paye, 0)
+    ";
+
+    if ($idExercice !== null) {
+        $sqlClients .= " AND e.id_exercice = :id_exercice";
+    }
+
+    $requete = $this->pdo->prepare($sqlClients);
+
+    $requete->execute(
+        $idExercice !== null
+            ? ['id_exercice' => $idExercice]
+            : []
+    );
+
+    $clients = $requete->fetch(PDO::FETCH_ASSOC);
+
+
+    // Factures fournisseurs
+    $sqlFournisseurs = "
+        SELECT
+            COUNT(*) AS nombre_impayees,
+            COALESCE(SUM(
+                ff.montant_ttc_fournisseur - COALESCE(p.total_paye, 0)
+            ), 0) AS reste_total
+        FROM FACTURE_FOURNISSEUR ff
+        INNER JOIN ECRITURE_COMPTABLE e
+            ON ff.id_ecriture = e.id_ecriture
+        LEFT JOIN (
+            SELECT
+                id_facture_fournisseur,
+                SUM(montant_paiement_fournisseur) AS total_paye
+            FROM PAIEMENT_FOURNISSEUR
+            GROUP BY id_facture_fournisseur
+        ) p ON ff.id_facture_fournisseur = p.id_facture_fournisseur
+        WHERE e.statut_ecriture = 'VALIDE'
+        AND ff.montant_ttc_fournisseur > COALESCE(p.total_paye, 0)
+    ";
+
+    if ($idExercice !== null) {
+        $sqlFournisseurs .= " AND e.id_exercice = :id_exercice";
+    }
+
+    $requete = $this->pdo->prepare($sqlFournisseurs);
+
+    $requete->execute(
+        $idExercice !== null
+            ? ['id_exercice' => $idExercice]
+            : []
+    );
+
+    $fournisseurs = $requete->fetch(PDO::FETCH_ASSOC);
+
+    return [
+        'nombre_factures_clients' => (int) $clients['nombre_impayees'],
+        'reste_clients' => (float) $clients['reste_total'],
+        'nombre_factures_fournisseurs' => (int) $fournisseurs['nombre_impayees'],
+        'reste_fournisseurs' => (float) $fournisseurs['reste_total']
+    ];
+}
+
+
 }

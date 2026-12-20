@@ -27,6 +27,7 @@ require_once __DIR__ . '/../app/controlleurs/EcritureComptableControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/ConsultationJournalControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/GrandLivreControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/BalanceComptableControlleur.php';
+require_once __DIR__ . '/../app/controlleurs/TableauBordControlleur.php';
 
 require_once __DIR__ . '/../app/modeles/FactureClient.php';
 require_once __DIR__ . '/../app/modeles/FactureFournisseur.php';
@@ -323,6 +324,12 @@ $routes = [
 
     'balance' => [
     'controller' => BalanceComptableControlleur::class,
+    'method' => 'index',
+    'with_pdo' => true
+    ],
+
+    'tableau_bord' => [
+    'controller' => TableauBordControlleur::class,
     'method' => 'index',
     'with_pdo' => true
     ]

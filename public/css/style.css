@@ -480,3 +480,65 @@ form[method="GET"] select {
     background-color: #ffffff !important;
 }
 
+
+/* TABLEAU DE BORD COMPTABLE */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.dashboard-card {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+    border-left: 5px solid #4232c2;
+}
+
+.dashboard-card h3 {
+    margin: 0 0 15px;
+    color: #555555;
+    font-size: 16px;
+}
+
+.dashboard-value {
+    font-size: 25px;
+    font-weight: bold;
+    color: #222222;
+    margin: 0 0 10px;
+}
+
+.dashboard-card span {
+    font-size: 13px;
+    color: #777777;
+}
+
+.dashboard-filter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 25px 0;
+    flex-wrap: wrap;
+}
+
+.dashboard-filter label {
+    font-weight: bold;
+}
+
+.dashboard-filter select {
+    padding: 10px 14px;
+    border: 1px solid #cccccc;
+    border-radius: 6px;
+    background: white;
+    font-size: 14px;
+}
+
+.dashboard-card p:not(.dashboard-value) {
+    margin-top: 12px;
+    font-weight: 600;
+    color: #4232c2;
+}
+

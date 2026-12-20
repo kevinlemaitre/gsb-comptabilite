@@ -339,6 +339,12 @@ $routes = [
     'controller' => ExportPdfControlleur::class,
     'method' => 'factureClient',
     'with_pdo' => true
+    ],
+
+    'export_facture_fournisseur_pdf' => [
+    'controller' => ExportPdfControlleur::class,
+    'method' => 'factureFournisseur',
+    'with_pdo' => true
     ]
 ];
 
@@ -373,29 +379,20 @@ $rolesAutorises = [
     'details_facture_client' => ['Administrateur', 'Comptable', 'Responsable financier'],
 
     'factures_fournisseurs' => ['Administrateur', 'Comptable'],
-
     'creer_facture_fournisseur' => ['Administrateur', 'Comptable'],
-
     'modifier_facture_fournisseur' => ['Administrateur', 'Comptable'],
-
     'details_facture_fournisseur' => ['Administrateur', 'Comptable', 'Responsable financier'],
 
     'paiements_clients' => ['Administrateur', 'Comptable', 'Responsable financier'],
-
     'creer_paiement_client' => ['Administrateur', 'Comptable'],
-
     'historique_paiements_client' => ['Administrateur', 'Comptable', 'Responsable financier'],
 
     'paiements_fournisseurs' => ['Administrateur', 'Comptable', 'Responsable financier'],
-
     'creer_paiement_fournisseur' => ['Administrateur', 'Comptable'],
-
     'historique_paiements_fournisseur' => ['Administrateur', 'Comptable', 'Responsable financier'],
 
     'ecritures' => ['Administrateur', 'Comptable', 'Responsable financier'],
-
     'details_ecriture' => ['Administrateur', 'Comptable', 'Responsable financier'],
-
     'valider_ecriture' => ['Administrateur', 'Comptable'],
 
     'journal_comptable' => ['Administrateur', 'Comptable', 'Responsable financier'],
@@ -406,7 +403,9 @@ $rolesAutorises = [
 
     'tableau_bord' => ['Administrateur', 'Comptable', 'Responsable financier'],
 
-    'export_facture_client_pdf' => ['Administrateur', 'Comptable']
+    'export_facture_client_pdf' => ['Administrateur', 'Comptable'],
+
+    'export_facture_fournisseur_pdf' => ['Administrateur', 'Comptable']
 
 ];
 

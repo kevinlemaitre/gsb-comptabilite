@@ -216,5 +216,13 @@
             </p>
         <?php endif; ?>
 
+        <a
+    href="index.php?page=export_facture_fournisseur_pdf&id=<?= (int) $facture['id_facture_fournisseur'] ?>"
+    class="btn btn-primary"
+    target="_blank"
+>
+    Télécharger la facture PDF
+</a>
+
     <?php endif; ?>
 </div>

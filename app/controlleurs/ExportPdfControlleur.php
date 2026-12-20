@@ -1,8 +1,8 @@
-
 <?php
 
 require_once __DIR__ . '/../services/PdfService.php';
 require_once __DIR__ . '/../modeles/FactureClient.php';
+require_once __DIR__ . '/../modeles/FactureFournisseur.php';
 
 class ExportPdfControlleur
 {
@@ -40,4 +40,33 @@ class ExportPdfControlleur
             'facture-client-' . $id . '.pdf'
         );
     }
+
+
+public function factureFournisseur(): void
+{
+    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+
+    if (!$id) {
+        http_response_code(400);
+        exit('Identifiant de facture invalide.');
+    }
+
+    $modele = new FactureFournisseur($this->pdo);
+    $facture = $modele->obtenirParId($id);
+
+    if (!$facture) {
+        http_response_code(404);
+        exit('Facture fournisseur introuvable.');
+    }
+
+    ob_start();
+    require __DIR__ . '/../vues/pdf/facture_fournisseur.php';
+    $html = ob_get_clean();
+
+    PdfService::generer(
+        $html,
+        'facture-fournisseur-' . $id . '.pdf'
+    );
+}
+
 }

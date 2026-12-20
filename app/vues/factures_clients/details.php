@@ -84,6 +84,14 @@ $e = fn($valeur) => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
     </tbody>
 </table>
 
+<a
+    href="index.php?page=export_facture_client_pdf&id=<?= (int) $facture['id_facture_client'] ?>"
+    class="btn btn-primary"
+    target="_blank"
+>
+    Télécharger la facture PDF
+</a>
+
 <?php if ($facture['statut_client'] === 'BROUILLON'): ?>
     <p>
         <a href="index.php?page=modifier_facture_client&id=<?= (int) $facture['id_facture_client'] ?>">

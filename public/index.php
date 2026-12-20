@@ -28,6 +28,7 @@ require_once __DIR__ . '/../app/controlleurs/ConsultationJournalControlleur.php'
 require_once __DIR__ . '/../app/controlleurs/GrandLivreControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/BalanceComptableControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/TableauBordControlleur.php';
+require_once __DIR__ . '/../app/controlleurs/ExportPdfControlleur.php';
 
 require_once __DIR__ . '/../app/modeles/FactureClient.php';
 require_once __DIR__ . '/../app/modeles/FactureFournisseur.php';
@@ -332,6 +333,12 @@ $routes = [
     'controller' => TableauBordControlleur::class,
     'method' => 'index',
     'with_pdo' => true
+    ],
+
+    'export_facture_client_pdf' => [
+    'controller' => ExportPdfControlleur::class,
+    'method' => 'factureClient',
+    'with_pdo' => true
     ]
 ];
 
@@ -365,95 +372,42 @@ $rolesAutorises = [
     'modifier_facture_client' => ['Administrateur', 'Comptable'],
     'details_facture_client' => ['Administrateur', 'Comptable', 'Responsable financier'],
 
-    'factures_fournisseurs' => [
-    'Administrateur',
-    'Comptable'
-    ],
+    'factures_fournisseurs' => ['Administrateur', 'Comptable'],
 
-    'creer_facture_fournisseur' => [
-    'Administrateur',
-    'Comptable'
-    ],
+    'creer_facture_fournisseur' => ['Administrateur', 'Comptable'],
 
-    'modifier_facture_fournisseur' => [
-    'Administrateur',
-    'Comptable'
-    ],
+    'modifier_facture_fournisseur' => ['Administrateur', 'Comptable'],
 
-    'details_facture_fournisseur' => [
-    'Administrateur',
-    'Comptable',
-    'Responsable financier'
-    ],
+    'details_facture_fournisseur' => ['Administrateur', 'Comptable', 'Responsable financier'],
 
-    'paiements_clients' => [
-        'Administrateur',
-        'Comptable',
-        'Responsable financier'
-    ],
+    'paiements_clients' => ['Administrateur', 'Comptable', 'Responsable financier'],
 
-    'creer_paiement_client' => [
-        'Administrateur',
-        'Comptable'
-    ],
+    'creer_paiement_client' => ['Administrateur', 'Comptable'],
 
-    'historique_paiements_client' => [
-        'Administrateur',
-        'Comptable',
-        'Responsable financier'
-    ],
+    'historique_paiements_client' => ['Administrateur', 'Comptable', 'Responsable financier'],
 
-    'paiements_fournisseurs' => [
-    'Administrateur',
-    'Comptable',
-    'Responsable financier'
-    ],
+    'paiements_fournisseurs' => ['Administrateur', 'Comptable', 'Responsable financier'],
 
-    'creer_paiement_fournisseur' => [
-    'Administrateur',
-    'Comptable'
-    ],
+    'creer_paiement_fournisseur' => ['Administrateur', 'Comptable'],
 
-    'historique_paiements_fournisseur' => [
-    'Administrateur',
-    'Comptable',
-    'Responsable financier'
-    ],
+    'historique_paiements_fournisseur' => ['Administrateur', 'Comptable', 'Responsable financier'],
 
-    'ecritures' => [
-        'Administrateur',
-        'Comptable',
-        'Responsable financier'
-    ],
+    'ecritures' => ['Administrateur', 'Comptable', 'Responsable financier'],
 
-    'details_ecriture' => [
-        'Administrateur',
-        'Comptable',
-        'Responsable financier'
-    ],
+    'details_ecriture' => ['Administrateur', 'Comptable', 'Responsable financier'],
 
-    'valider_ecriture' => [
-        'Administrateur',
-        'Comptable'
-    ],
+    'valider_ecriture' => ['Administrateur', 'Comptable'],
 
-    'journal_comptable' => [
-    'Administrateur',
-    'Comptable',
-    'Responsable financier'
-    ],
+    'journal_comptable' => ['Administrateur', 'Comptable', 'Responsable financier'],
 
-    'grand_livre' => [
-    'Administrateur',
-    'Comptable',
-    'Responsable financier'
-    ],
+    'grand_livre' => ['Administrateur', 'Comptable', 'Responsable financier'],
 
-    'balance' => [
-    'Administrateur',
-    'Comptable',
-    'Responsable financier'
-    ]
+    'balance' => ['Administrateur', 'Comptable', 'Responsable financier'],
+
+    'tableau_bord' => ['Administrateur', 'Comptable', 'Responsable financier'],
+
+    'export_facture_client_pdf' => ['Administrateur', 'Comptable']
+
 ];
 
 $page = $_GET['page'] ?? 'accueil';

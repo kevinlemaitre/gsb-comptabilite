@@ -291,40 +291,57 @@ class ExerciceComptableControlleur
         $this->rediriger();
     }
 
-    public function cloturer(): void
-    {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            $this->rediriger();
-        }
+    
+public function cloturer(): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        $this->rediriger();
+    }
 
-        $this->verifierCSRF();
+    $this->verifierCSRF();
 
-        $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+    $id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
 
-        if (!$id) {
-            $this->rediriger();
-        }
+    if (!$id) {
+        $this->rediriger();
+    }
 
-        $exercice = $this->exercice->obtenirParId($id);
+    $exercice = $this->exercice->obtenirParId($id);
 
-        if (!$exercice || $exercice['statut_exercice'] !== 'OUVERT') {
-            $_SESSION['message'] = [
-                'type' => 'error',
-                'texte' => 'Seul un exercice ouvert peut être clôturé.'
-            ];
-
-            $this->rediriger();
-        }
-
-        $this->exercice->cloturer($id);
-
+    if (!$exercice || $exercice['statut_exercice'] !== 'OUVERT') {
         $_SESSION['message'] = [
-            'type' => 'success',
-            'texte' => 'Exercice comptable clôturé.'
+            'type' => 'error',
+            'texte' => 'Seul un exercice ouvert peut être clôturé.'
         ];
-
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
         $this->rediriger();
     }
+
+    // Clôture de l'exercice
+    $this->exercice->cloturer($id);
+
+    // Enregistrement dans l'historique d'audit
+    require_once __DIR__ . '/../modeles/HistoriqueAudit.php';
+
+    $audit = new HistoriqueAudit($this->pdo);
+
+    $audit->enregistrer(
+        'CLOTURE',
+        'Clôture de l’exercice comptable ' . $exercice['libelle_exercice'],
+        'EXERCICE_COMPTABLE',
+        (int) $id,
+        ['statut' => 'OUVERT'],
+        ['statut' => 'CLOTURE']
+    );
+
+    $_SESSION['message'] = [
+        'type' => 'success',
+        'texte' => 'Exercice comptable clôturé.'
+    ];
+
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+    $this->rediriger();
+}
+
 }

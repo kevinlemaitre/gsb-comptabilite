@@ -29,6 +29,7 @@ require_once __DIR__ . '/../app/controlleurs/GrandLivreControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/BalanceComptableControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/TableauBordControlleur.php';
 require_once __DIR__ . '/../app/controlleurs/ExportPdfControlleur.php';
+require_once __DIR__ . '/../app/controlleurs/AuditControlleur.php';
 
 require_once __DIR__ . '/../app/modeles/FactureClient.php';
 require_once __DIR__ . '/../app/modeles/FactureFournisseur.php';
@@ -362,6 +363,12 @@ $routes = [
     'export_balance_pdf' => [
     'controller' => ExportPdfControlleur::class,
     'method' => 'balanceGenerale',
+    'with_pdo' => true
+    ],
+
+    'audit' => [
+    'controller' => AuditControlleur::class,
+    'method' => 'index',
     'with_pdo' => true
     ]
 ];

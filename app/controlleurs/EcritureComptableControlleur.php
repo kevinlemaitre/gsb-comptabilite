@@ -81,7 +81,8 @@ class EcritureComptableControlleur
         exit;
     }
 
-    public function valider(): void
+    
+public function valider(): void
 {
     // Vérification de la méthode HTTP
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -111,6 +112,24 @@ class EcritureComptableControlleur
     // Validation de l'écriture
     $resultat = $this->modele->valider((int) $id);
 
+    // Enregistrement dans l'historique si validation réussie
+    if ($resultat['succes']) {
+
+        require_once __DIR__ . '/../modeles/HistoriqueAudit.php';
+
+        $audit = new HistoriqueAudit($this->pdo);
+
+        $audit->enregistrer(
+            'VALIDATION',
+            'Validation de l’écriture comptable ' . $id,
+            'ECRITURE_COMPTABLE',
+            (int) $id,
+            ['statut' => 'BROUILLON'],
+            ['statut' => 'VALIDE']
+        );
+    }
+
+    // Message flash
     $_SESSION['message_flash'] = [
         'type' => $resultat['succes'] ? 'succes' : 'erreur',
         'texte' => $resultat['message']
@@ -118,4 +137,5 @@ class EcritureComptableControlleur
 
     $this->rediriger('ecritures');
 }
+
 }

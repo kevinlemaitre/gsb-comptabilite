@@ -117,44 +117,60 @@ class FactureClientControlleur
         ]);
     }
 
-    public function creer(): void
-    {
-        $erreur = null;
-        $donnees = [];
+    
+public function creer(): void
+{
+    $erreur = null;
+    $donnees = [];
 
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $this->verifierCSRF();
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $this->verifierCSRF();
 
-            $donnees = $this->nettoyerDonnees();
-            $erreur = $this->validerDonnees($donnees);
+        $donnees = $this->nettoyerDonnees();
+        $erreur = $this->validerDonnees($donnees);
 
-            if ($erreur === null) {
-                try {
-                    $idUtilisateur = (int) ($_SESSION['utilisateur']['id_utilisateur'] ?? 0);
+        if ($erreur === null) {
+            try {
+                $idUtilisateur = (int) ($_SESSION['utilisateur']['id_utilisateur'] ?? 0);
 
-                    $id = $this->factureClient->ajouter(
-                        $donnees,
-                        $idUtilisateur
+                $id = $this->factureClient->ajouter(
+                    $donnees,
+                    $idUtilisateur
+                );
+
+                // Enregistrer la création dans l'historique d'audit
+                if ($id) {
+                    require_once __DIR__ . '/../modeles/HistoriqueAudit.php';
+
+                    $audit = new HistoriqueAudit($this->pdo);
+
+                    $audit->enregistrer(
+                        'CREATION',
+                        'Création de la facture client',
+                        'FACTURE_CLIENT',
+                        (int) $id
                     );
-
-                    $this->nouveauToken();
-                    $this->message('success', 'Facture créée avec succès.');
-
-                    $this->rediriger('details_facture_client&id=' . $id);
-
-                } catch (Throwable $e) {
-                    $erreur = $e->getMessage();
                 }
+
+                $this->nouveauToken();
+                $this->message('success', 'Facture créée avec succès.');
+
+                $this->rediriger('details_facture_client&id=' . $id);
+
+            } catch (Throwable $e) {
+                $erreur = $e->getMessage();
             }
         }
-
-        $this->afficher('factures_clients/creer', [
-            'clients' => $this->factureClient->obtenirClientsActifs(),
-            'donnees' => $donnees,
-            'erreur' => $erreur,
-            'tauxTVA' => 20
-        ]);
     }
+
+    $this->afficher('factures_clients/creer', [
+        'clients' => $this->factureClient->obtenirClientsActifs(),
+        'donnees' => $donnees,
+        'erreur' => $erreur,
+        'tauxTVA' => 20
+    ]);
+}
+
 
     public function modifier(): void
     {

@@ -120,6 +120,45 @@ class EcritureComptable
         return $requete->fetchAll(PDO::FETCH_ASSOC);
     }
 
+
+/**
+ * Récupère les lignes des écritures validées pour le journal comptable.
+ */
+public function obtenirJournalComptable(): array
+{
+    $requete = $this->pdo->query("
+        SELECT
+            e.id_ecriture,
+            e.numero_piece,
+            e.date_ecriture,
+            e.libelle_ecriture,
+            j.code_journal,
+            j.libelle_journal,
+            cc.numero_compte,
+            cc.libelle_compte,
+            le.libelle_ligne,
+            le.montant_debit,
+            le.montant_credit,
+            le.ordre_ligne
+        FROM ECRITURE_COMPTABLE e
+        INNER JOIN JOURNAL_COMPTABLE j
+            ON e.id_journal = j.id_journal
+        INNER JOIN LIGNE_ECRITURE le
+            ON e.id_ecriture = le.id_ecriture
+        INNER JOIN COMPTE_COMPTABLE cc
+            ON le.id_compte = cc.id_compte
+        WHERE e.statut_ecriture = 'VALIDE'
+        ORDER BY
+            e.date_ecriture ASC,
+            e.id_ecriture ASC,
+            le.ordre_ligne ASC,
+            le.id_ligne ASC
+    ");
+
+    return $requete->fetchAll(PDO::FETCH_ASSOC);
+}
+
+
     /**
      * Calcule les totaux débit et crédit d'une écriture.
      */

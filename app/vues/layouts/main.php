@@ -30,6 +30,7 @@
     <a href="index.php?page=ecritures">Écritures comptables</a>
     <a href="index.php?page=journal_comptable">Journal comptable</a>
     <a href="index.php?page=grand_livre">Grand livre</a>
+    <a href="index.php?page=balance">Balance générale</a>
 
 <?php if (isset($_SESSION['utilisateur'])): ?>
 

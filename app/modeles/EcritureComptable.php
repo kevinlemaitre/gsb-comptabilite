@@ -397,4 +397,30 @@ public function obtenirGrandLivreParCompte(int $idCompte): array
     return $requete->fetchAll(PDO::FETCH_ASSOC);
 }
 
+
+public function obtenirBalanceGenerale(): array
+{
+    $requete = $this->pdo->query("
+        SELECT
+            cc.id_compte,
+            cc.numero_compte,
+            cc.libelle_compte,
+            COALESCE(SUM(le.montant_debit), 0) AS total_debit,
+            COALESCE(SUM(le.montant_credit), 0) AS total_credit
+        FROM COMPTE_COMPTABLE cc
+        INNER JOIN LIGNE_ECRITURE le
+            ON cc.id_compte = le.id_compte
+        INNER JOIN ECRITURE_COMPTABLE e
+            ON le.id_ecriture = e.id_ecriture
+        WHERE e.statut_ecriture = 'VALIDE'
+        GROUP BY
+            cc.id_compte,
+            cc.numero_compte,
+            cc.libelle_compte
+        ORDER BY cc.numero_compte ASC
+    ");
+
+    return $requete->fetchAll(PDO::FETCH_ASSOC);
+}
+
 }

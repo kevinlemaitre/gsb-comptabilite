@@ -127,12 +127,18 @@ class FactureFournisseurControlleur
             return "La date d'échéance est invalide.";
         }
 
-        $montantHT = (string) $donnees['montant_ht'];
+        try {
+            $montantHTCentimes = Montant::versCentimes(
+                (string) $donnees['montant_ht'],
+                false
+            );
+        } catch (InvalidArgumentException $exception) {
+            return "Le montant HT doit comporter au maximum deux décimales.";
+        }
 
         if (
-            !preg_match('/^\d+(\.\d{1,2})?$/', $montantHT)
-            || (float) $montantHT <= 0
-            || (float) $montantHT > 99999999.99
+            $montantHTCentimes <= 0
+            || $montantHTCentimes > Montant::MONTANT_MAX_CENTIMES
         ) {
             return "Le montant HT doit être positif et comporter au maximum deux décimales.";
         }

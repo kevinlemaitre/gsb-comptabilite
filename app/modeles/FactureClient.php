@@ -1,11 +1,14 @@
 
 <?php
 
+require_once __DIR__ . '/Montant.php';
+require_once __DIR__ . '/ReglesComptables.php';
+
 class FactureClient
 {
     private PDO $pdo;
 
-    private const TAUX_TVA = 20.00;
+    private const TAUX_TVA = 20;
 
     public function __construct(PDO $pdo)
     {
@@ -149,16 +152,21 @@ class FactureClient
     /**
      * Calcule les montants d'une facture.
      */
-    public function calculerMontants(float $montantHT): array
+    public function calculerMontants(string $montantHT): array
     {
-        $ht = (int) round($montantHT * 100);
-        $tva = (int) round($ht * self::TAUX_TVA / 100);
-        $ttc = $ht + $tva;
+        $ht = Montant::versCentimes($montantHT, false);
+
+        if ($ht <= 0 || $ht > Montant::MONTANT_MAX_CENTIMES) {
+            throw new InvalidArgumentException('Le montant HT est hors limites.');
+        }
+
+        $tva = Montant::appliquerPourcentage($ht, self::TAUX_TVA);
+        $ttc = Montant::ajouterCentimes($ht, $tva);
 
         return [
-            'ht' => $ht / 100,
-            'tva' => $tva / 100,
-            'ttc' => $ttc / 100
+            'ht' => Montant::enDecimal($ht),
+            'tva' => Montant::enDecimal($tva),
+            'ttc' => Montant::enDecimal($ttc)
         ];
     }
 
@@ -173,6 +181,7 @@ class FactureClient
             WHERE statut_exercice = 'OUVERT'
               AND :date BETWEEN date_debut AND date_fin
             LIMIT 1
+            FOR UPDATE
         ");
 
         $requete->execute(['date' => $date]);
@@ -193,6 +202,7 @@ class FactureClient
             WHERE numero_compte = :numero
               AND actif_compte = 1
             LIMIT 1
+            FOR UPDATE
         ");
 
         $requete->execute(['numero' => $numero]);
@@ -211,20 +221,13 @@ class FactureClient
         int $idUtilisateur,
         int $idExercice
     ): int {
-        $idCompte411 = $this->obtenirCompte('411');
-        $idCompte707 = $this->obtenirCompte('707');
-        $idCompte44571 = $this->obtenirCompte('44571');
-
-        if (!$idCompte411 || !$idCompte707 || !$idCompte44571) {
-            throw new RuntimeException("Un des comptes comptables nécessaires est absent ou inactif.");
-        }
-
         $requete = $this->pdo->prepare("
             SELECT id_journal
             FROM JOURNAL_COMPTABLE
             WHERE code_journal = 'VE'
               AND actif_journal = 1
             LIMIT 1
+            FOR UPDATE
         ");
 
         $requete->execute();
@@ -232,6 +235,30 @@ class FactureClient
 
         if ($idJournal === false) {
             throw new RuntimeException("Le journal des ventes VE est introuvable ou inactif.");
+        }
+
+        $idJournal = (int) $idJournal;
+
+        if (ReglesComptables::numeroPieceExiste(
+            $this->pdo,
+            $idJournal,
+            $donnees['numero']
+        )) {
+            throw new RuntimeException(
+                'Ce numéro de pièce existe déjà dans le journal des ventes.'
+            );
+        }
+
+        $idCompte411 = $this->obtenirCompte('411');
+        $idCompte707 = $this->obtenirCompte('707');
+        $idCompte44571 = $this->obtenirCompte('44571');
+
+        if (
+            !$idCompte411
+            || !$idCompte707
+            || ($montants['tva'] !== '0.00' && !$idCompte44571)
+        ) {
+            throw new RuntimeException("Un des comptes comptables nécessaires est absent ou inactif.");
         }
 
         $requete = $this->pdo->prepare("
@@ -277,14 +304,19 @@ class FactureClient
                 'debit' => 0,
                 'credit' => $montants['ht'],
                 'compte' => $idCompte707
-            ],
-            [
+            ]
+        ];
+
+        if ($montants['tva'] !== '0.00') {
+            $lignes[] = [
                 'libelle' => 'TVA collectée',
                 'debit' => 0,
                 'credit' => $montants['tva'],
                 'compte' => $idCompte44571
-            ]
-        ];
+            ];
+        }
+
+        ReglesComptables::validerLignes($lignes);
 
         $requeteLigne = $this->pdo->prepare("
             INSERT INTO LIGNE_ECRITURE (
@@ -327,7 +359,7 @@ class FactureClient
             throw new InvalidArgumentException("Utilisateur non valide.");
         }
 
-        $montants = $this->calculerMontants((float) $donnees['montant_ht']);
+        $montants = $this->calculerMontants((string) $donnees['montant_ht']);
 
         $this->pdo->beginTransaction();
 
@@ -425,7 +457,7 @@ class FactureClient
 
         try {
             $requete = $this->pdo->prepare("
-                SELECT f.*, e.id_exercice
+                SELECT f.*, e.id_exercice, e.id_journal
                 FROM FACTURE_CLIENT f
                 INNER JOIN ECRITURE_COMPTABLE e
                     ON e.id_ecriture = f.id_ecriture
@@ -441,7 +473,7 @@ class FactureClient
                 throw new RuntimeException("Cette facture ne peut plus être modifiée.");
             }
 
-            $montants = $this->calculerMontants((float) $donnees['montant_ht']);
+            $montants = $this->calculerMontants((string) $donnees['montant_ht']);
 
             $client = $this->pdo->prepare("
                 SELECT id_client
@@ -464,6 +496,32 @@ class FactureClient
 
             if (!$exercice) {
                 throw new RuntimeException("Aucun exercice ouvert ne correspond à cette date.");
+            }
+
+            $journal = $this->pdo->prepare("
+                SELECT id_journal
+                FROM JOURNAL_COMPTABLE
+                WHERE id_journal = :id
+                  AND actif_journal = 1
+                FOR UPDATE
+            ");
+            $journal->execute(['id' => $facture['id_journal']]);
+
+            if ($journal->fetchColumn() === false) {
+                throw new RuntimeException(
+                    'Le journal des ventes est inactif; la facture ne peut pas être modifiée.'
+                );
+            }
+
+            if (ReglesComptables::numeroPieceExiste(
+                $this->pdo,
+                (int) $facture['id_journal'],
+                $donnees['numero'],
+                (int) $facture['id_ecriture']
+            )) {
+                throw new RuntimeException(
+                    'Ce numéro de pièce existe déjà dans le journal des ventes.'
+                );
             }
 
             if ($donnees['date_echeance'] < $donnees['date_emission']) {
@@ -514,51 +572,43 @@ class FactureClient
             $idCompte707 = $this->obtenirCompte('707');
             $idCompte44571 = $this->obtenirCompte('44571');
 
-            if (!$idCompte411 || !$idCompte707 || !$idCompte44571) {
+            if (
+                !$idCompte411
+                || !$idCompte707
+                || ($montants['tva'] !== '0.00' && !$idCompte44571)
+            ) {
                 throw new RuntimeException("Un compte comptable nécessaire est absent ou inactif.");
             }
 
             $lignes = [
-                [$montants['ttc'], 0, $idCompte411],
-                [0, $montants['ht'], $idCompte707],
-                [0, $montants['tva'], $idCompte44571]
+                [
+                    'libelle' => 'Créance client',
+                    'debit' => $montants['ttc'],
+                    'credit' => '0.00',
+                    'compte' => $idCompte411
+                ],
+                [
+                    'libelle' => 'Vente de marchandises',
+                    'debit' => '0.00',
+                    'credit' => $montants['ht'],
+                    'compte' => $idCompte707
+                ]
             ];
 
-            $updateLigne = $this->pdo->prepare("
-                UPDATE LIGNE_ECRITURE
-                SET montant_debit = :debit,
-                    montant_credit = :credit,
-                    id_compte = :compte
-                WHERE id_ecriture = :ecriture
-                  AND ordre_ligne = :ordre
-            ");
-
-            foreach ($lignes as $index => $ligne) {
-                $updateLigne->execute([
-                    'debit' => $ligne[0],
-                    'credit' => $ligne[1],
-                    'compte' => $ligne[2],
-                    'ecriture' => $facture['id_ecriture'],
-                    'ordre' => $index + 1
-                ]);
-
-                if ($updateLigne->rowCount() === 0) {
-                    $verification = $this->pdo->prepare("
-                        SELECT id_ligne
-                        FROM LIGNE_ECRITURE
-                        WHERE id_ecriture = :ecriture
-                          AND ordre_ligne = :ordre
-                    ");
-                    $verification->execute([
-                        'ecriture' => $facture['id_ecriture'],
-                        'ordre' => $index + 1
-                    ]);
-
-                    if (!$verification->fetch()) {
-                        throw new RuntimeException("Une ligne comptable est manquante.");
-                    }
-                }
+            if ($montants['tva'] !== '0.00') {
+                $lignes[] = [
+                    'libelle' => 'TVA collectée',
+                    'debit' => '0.00',
+                    'credit' => $montants['tva'],
+                    'compte' => $idCompte44571
+                ];
             }
+
+            ReglesComptables::mettreAJourLignes(
+                $this->pdo,
+                (int) $facture['id_ecriture'],
+                $lignes
+            );
 
             $this->pdo->commit();
 

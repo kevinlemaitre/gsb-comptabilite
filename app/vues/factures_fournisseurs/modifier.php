@@ -91,7 +91,7 @@
 
         <div class="form-group">
             <label>Taux de TVA</label>
-            <input type="text" value="<?= (float) $tauxTVA ?> %" readonly>
+            <input type="text" value="<?= (int) $tauxTVA ?> %" readonly>
         </div>
 
         <div class="form-group">
@@ -121,15 +121,35 @@ document.addEventListener('DOMContentLoaded', function () {
     const montantTVA = document.getElementById('montant_tva');
     const montantTTC = document.getElementById('montant_ttc');
 
-    const tauxTVA = <?= (float) $tauxTVA ?>;
+    const tauxTVA = 20n;
+
+    function convertirEnCentimes(valeur) {
+        const montant = valeur.trim().replace(',', '.');
+
+        if (!/^\d+(?:\.\d{0,2})?$/.test(montant)) {
+            return 0n;
+        }
+
+        const parties = montant.split('.');
+        const unites = BigInt(parties[0]);
+        const centimes = BigInt(((parties[1] || '') + '00').slice(0, 2));
+        return unites * 100n + centimes;
+    }
+
+    function formaterCentimes(centimes) {
+        const unites = (centimes / 100n).toString()
+            .replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        const decimals = (centimes % 100n).toString().padStart(2, '0');
+        return unites + ',' + decimals + ' €';
+    }
 
     function calculerMontants() {
-        const ht = Math.round((parseFloat(montantHT.value) || 0) * 100);
-        const tva = Math.round(ht * tauxTVA / 100);
+        const ht = convertirEnCentimes(montantHT.value);
+        const tva = (ht * tauxTVA + 50n) / 100n;
         const ttc = ht + tva;
 
-        montantTVA.value = (tva / 100).toFixed(2).replace('.', ',') + ' €';
-        montantTTC.value = (ttc / 100).toFixed(2).replace('.', ',') + ' €';
+        montantTVA.value = formaterCentimes(tva);
+        montantTTC.value = formaterCentimes(ttc);
     }
 
     montantHT.addEventListener('input', calculerMontants);

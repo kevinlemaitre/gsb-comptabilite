@@ -50,7 +50,7 @@
                             -
                             <?= htmlspecialchars($facture['nom_client'], ENT_QUOTES, 'UTF-8') ?>
                             (Reste dû :
-                            <?= number_format((float) $facture['reste_du'], 2, ',', ' ') ?> €)
+                            <?= Montant::formaterDecimal($facture['reste_du']) ?> €)
                         </option>
                     <?php endforeach; ?>
                 </select>

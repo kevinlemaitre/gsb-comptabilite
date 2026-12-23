@@ -56,31 +56,16 @@
                             </td>
 
                             <td>
-                                <?= number_format(
-                                    (float) $facture['montant_ttc_client'],
-                                    2,
-                                    ',',
-                                    ' '
-                                ) ?> €
+                                <?= Montant::formaterDecimal($facture['montant_ttc_client']) ?> €
                             </td>
 
                             <td>
-                                <?= number_format(
-                                    (float) $facture['montant_paye'],
-                                    2,
-                                    ',',
-                                    ' '
-                                ) ?> €
+                                <?= Montant::formaterDecimal($facture['montant_paye']) ?> €
                             </td>
 
                             <td>
                                 <strong>
-                                    <?= number_format(
-                                        (float) $facture['reste_du'],
-                                        2,
-                                        ',',
-                                        ' '
-                                    ) ?> €
+                                    <?= Montant::formaterDecimal($facture['reste_du']) ?> €
                                 </strong>
                             </td>
 

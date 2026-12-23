@@ -124,13 +124,20 @@ $solde = 0;
 
                 <?php
 
-                $debit = (float) $mouvement['montant_debit'];
-                $credit = (float) $mouvement['montant_credit'];
+                $debit = Montant::versCentimes(
+                    (string) $mouvement['montant_debit']
+                );
+                $credit = Montant::versCentimes(
+                    (string) $mouvement['montant_credit']
+                );
 
-                $totalDebit += $debit;
-                $totalCredit += $credit;
+                $totalDebit = Montant::ajouterCentimes($totalDebit, $debit);
+                $totalCredit = Montant::ajouterCentimes($totalCredit, $credit);
 
-                $solde += $debit - $credit;
+                $solde = Montant::ajouterCentimesSignes(
+                    $solde,
+                    $debit - $credit
+                );
 
                 ?>
 
@@ -155,15 +162,15 @@ $solde = 0;
                     </td>
 
                     <td class="montant">
-                        <?= number_format($debit, 2, ',', ' ') ?>
+                        <?= Montant::formaterCentimesSansDevise($debit) ?>
                     </td>
 
                     <td class="montant">
-                        <?= number_format($credit, 2, ',', ' ') ?>
+                        <?= Montant::formaterCentimesSansDevise($credit) ?>
                     </td>
 
                     <td class="solde">
-                        <?= number_format(abs($solde), 2, ',', ' ') ?>
+                        <?= Montant::formaterCentimesSansDevise(abs($solde)) ?>
                         <?= $solde >= 0 ? 'D' : 'C' ?>
                     </td>
 
@@ -180,15 +187,15 @@ $solde = 0;
                 <td colspan="4">TOTAUX</td>
 
                 <td class="montant">
-                    <?= number_format($totalDebit, 2, ',', ' ') ?> €
+                    <?= Montant::formaterCentimesSansDevise($totalDebit) ?> €
                 </td>
 
                 <td class="montant">
-                    <?= number_format($totalCredit, 2, ',', ' ') ?> €
+                    <?= Montant::formaterCentimesSansDevise($totalCredit) ?> €
                 </td>
 
                 <td class="solde">
-                    <?= number_format(abs($solde), 2, ',', ' ') ?>
+                    <?= Montant::formaterCentimesSansDevise(abs($solde)) ?>
                     <?= $solde >= 0 ? 'D' : 'C' ?>
                 </td>
 

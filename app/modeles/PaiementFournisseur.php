@@ -1,6 +1,10 @@
 
 <?php
 
+require_once __DIR__ . '/HistoriqueAudit.php';
+require_once __DIR__ . '/Montant.php';
+require_once __DIR__ . '/ReglesComptables.php';
+
 class PaiementFournisseur
 {
     private PDO $pdo;
@@ -23,28 +27,35 @@ class PaiementFournisseur
                 f.date_echeance_fournisseur,
                 f.montant_ttc_fournisseur,
                 fr.raison_sociale,
-                COALESCE(SUM(p.montant_paiement_fournisseur), 0)
-                    AS montant_paye,
+                COALESCE(p.total_paye, 0) AS montant_paye,
                 f.montant_ttc_fournisseur -
-                    COALESCE(SUM(p.montant_paiement_fournisseur), 0)
+                    COALESCE(p.total_paye, 0)
                     AS reste_du
             FROM FACTURE_FOURNISSEUR f
             INNER JOIN FOURNISSEUR fr
                 ON fr.id_fournisseur = f.id_fournisseur
             INNER JOIN ECRITURE_COMPTABLE e
                 ON e.id_ecriture = f.id_ecriture
-            LEFT JOIN PAIEMENT_FOURNISSEUR p
+            LEFT JOIN (
+                SELECT
+                    p.id_facture_fournisseur,
+                    SUM(p.montant_paiement_fournisseur) AS total_paye
+                FROM PAIEMENT_FOURNISSEUR p
+                INNER JOIN ECRITURE_COMPTABLE pe
+                    ON pe.id_ecriture = p.id_ecriture
+                WHERE NOT EXISTS (
+                    SELECT 1
+                    FROM ECRITURE_COMPTABLE r
+                    WHERE r.libelle_ecriture =
+                        CONCAT('CONTREPASSATION ECRITURE #', pe.id_ecriture)
+                      AND r.statut_ecriture = 'VALIDE'
+                )
+                GROUP BY p.id_facture_fournisseur
+            ) p
                 ON p.id_facture_fournisseur = f.id_facture_fournisseur
             WHERE f.statut_fournisseur = 'EN_ATTENTE'
               AND e.statut_ecriture = 'VALIDE'
-            GROUP BY
-                f.id_facture_fournisseur,
-                f.numero_facture_fournisseur,
-                f.date_emission_fournisseur,
-                f.date_echeance_fournisseur,
-                f.montant_ttc_fournisseur,
-                fr.raison_sociale
-            HAVING reste_du > 0
+              AND f.montant_ttc_fournisseur - COALESCE(p.total_paye, 0) > 0
             ORDER BY f.date_echeance_fournisseur ASC
         ");
 
@@ -106,6 +117,7 @@ class PaiementFournisseur
             WHERE numero_compte = :numero
               AND actif_compte = 1
             LIMIT 1
+            FOR UPDATE
         ");
 
         $requete->execute(['numero' => $numero]);
@@ -122,32 +134,11 @@ class PaiementFournisseur
         int $idJournal,
         string $annee
     ): string {
-        $requete = $this->pdo->prepare("
-            SELECT numero_piece
-            FROM ECRITURE_COMPTABLE
-            WHERE id_journal = :journal
-              AND numero_piece LIKE :prefixe
-            ORDER BY numero_piece DESC
-            LIMIT 1
-        ");
-
-        $prefixe = 'BQ-' . $annee . '-%';
-
-        $requete->execute([
-            'journal' => $idJournal,
-            'prefixe' => $prefixe
-        ]);
-
-        $dernierNumero = $requete->fetchColumn();
-
-        $sequence = 1;
-
-        if ($dernierNumero !== false) {
-            $parties = explode('-', $dernierNumero);
-            $sequence = ((int) end($parties)) + 1;
-        }
-
-        return sprintf('BQ-%s-%03d', $annee, $sequence);
+        return ReglesComptables::prochainNumeroPiece(
+            $this->pdo,
+            $idJournal,
+            'BQ-' . $annee
+        );
     }
 
     /**
@@ -159,7 +150,7 @@ class PaiementFournisseur
     private function creerEcriture(
         string $numero,
         string $date,
-        float $montant,
+        string $montant,
         int $idUtilisateur,
         int $idJournal,
         int $idExercice
@@ -219,6 +210,8 @@ class PaiementFournisseur
             ]
         ];
 
+        ReglesComptables::validerLignes($lignes);
+
         $requeteLigne = $this->pdo->prepare("
             INSERT INTO LIGNE_ECRITURE (
                 libelle_ligne,
@@ -276,27 +269,18 @@ class PaiementFournisseur
             );
         }
 
+        $montantCentimes = Montant::versCentimes($montantSaisi, false);
+
         if (
-            $montantSaisi === null
-            || !is_numeric($montantSaisi)
-            || !is_finite((float) $montantSaisi)
+            $montantCentimes <= 0
+            || $montantCentimes > Montant::MONTANT_MAX_CENTIMES
         ) {
             throw new InvalidArgumentException(
-                "Le montant du paiement est invalide."
+                "Le montant doit être positif et inférieur à la limite autorisée."
             );
         }
 
-        $montantCentimes = (int) round(
-            (float) $montantSaisi * 100
-        );
-
-        if ($montantCentimes <= 0) {
-            throw new InvalidArgumentException(
-                "Le montant doit être strictement positif."
-            );
-        }
-
-        $montant = $montantCentimes / 100;
+        $montant = Montant::enDecimal($montantCentimes);
 
         $dateObjet = DateTime::createFromFormat('!Y-m-d', $date);
 
@@ -355,24 +339,79 @@ class PaiementFournisseur
                 );
             }
 
+
+
+            if ($date < $facture['date_emission_fournisseur']) {
+                throw new RuntimeException(
+                    "La date du paiement ne peut pas précéder la date d'émission de la facture."
+                );
+            }
+
+            $requete = $this->pdo->prepare("
+                SELECT COUNT(*)
+                FROM ECRITURE_COMPTABLE r
+                WHERE r.statut_ecriture = 'BROUILLON'
+                  AND (
+                      r.libelle_ecriture =
+                          CONCAT(:prefixe_facture, :id_ecriture)
+                      OR r.libelle_ecriture IN (
+                          SELECT CONCAT(:prefixe_paiement, pe.id_ecriture)
+                          FROM PAIEMENT_FOURNISSEUR p
+                          INNER JOIN ECRITURE_COMPTABLE pe
+                              ON pe.id_ecriture = p.id_ecriture
+                          WHERE p.id_facture_fournisseur = :id_facture
+                      )
+                  )
+            ");
+            $requete->execute([
+                'prefixe_facture' => 'CONTREPASSATION ECRITURE #',
+                'id_ecriture' => $facture['id_ecriture'],
+                'prefixe_paiement' => 'CONTREPASSATION ECRITURE #',
+                'id_facture' => $idFacture
+            ]);
+
+            if ((int) $requete->fetchColumn() > 0) {
+                throw new RuntimeException(
+                    'Une contrepassation liée à cette facture est en attente de validation.'
+                );
+            }
+
             // Calcule le cumul des paiements déjà enregistrés.
             $requete = $this->pdo->prepare("
                 SELECT COALESCE(
-                    SUM(montant_paiement_fournisseur), 0
+                    SUM(p.montant_paiement_fournisseur), 0
                 )
-                FROM PAIEMENT_FOURNISSEUR
-                WHERE id_facture_fournisseur = :id
+                FROM PAIEMENT_FOURNISSEUR p
+                INNER JOIN ECRITURE_COMPTABLE pe
+                    ON pe.id_ecriture = p.id_ecriture
+                WHERE p.id_facture_fournisseur = :id
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM ECRITURE_COMPTABLE r
+                      WHERE r.libelle_ecriture =
+                          CONCAT(:prefixe, pe.id_ecriture)
+                        AND r.statut_ecriture = 'VALIDE'
+                  )
             ");
 
-            $requete->execute(['id' => $idFacture]);
+            $requete->execute([
+                'id' => $idFacture,
+                'prefixe' => 'CONTREPASSATION ECRITURE #'
+            ]);
 
-            $totalPaye = (int) round(
-                (float) $requete->fetchColumn() * 100
+            $totalPaye = Montant::versCentimes(
+                (string) $requete->fetchColumn()
             );
 
-            $totalFacture = (int) round(
-                (float) $facture['montant_ttc_fournisseur'] * 100
+            $totalFacture = Montant::versCentimes(
+                (string) $facture['montant_ttc_fournisseur']
             );
+
+            if ($totalPaye > $totalFacture) {
+                throw new RuntimeException(
+                    'Le cumul des paiements existants dépasse le montant de la facture.'
+                );
+            }
 
             $resteDu = $totalFacture - $totalPaye;
 
@@ -385,8 +424,8 @@ class PaiementFournisseur
             if ($montantCentimes > $resteDu) {
                 throw new RuntimeException(
                     "Le montant dépasse le reste dû de "
-                    . number_format($resteDu / 100, 2, ',', ' ')
-                    . " €."
+                    . Montant::formaterCentimes($resteDu)
+                    . "."
                 );
             }
 
@@ -425,6 +464,16 @@ class PaiementFournisseur
                 $idJournal,
                 $dateObjet->format('Y')
             );
+
+            if (ReglesComptables::numeroPieceExiste(
+                $this->pdo,
+                $idJournal,
+                $numero
+            )) {
+                throw new RuntimeException(
+                    'Le numéro de pièce généré existe déjà dans le journal bancaire.'
+                );
+            }
 
             // Crée l'écriture et ses deux lignes comptables.
             $idEcriture = $this->creerEcriture(
@@ -468,20 +517,27 @@ class PaiementFournisseur
 
             $idPaiement = (int) $this->pdo->lastInsertId();
 
-            // Met à jour le statut si la facture est intégralement réglée.
-            $nouveauTotalPaye = $totalPaye + $montantCentimes;
+            $audit = new HistoriqueAudit($this->pdo);
 
-            if ($nouveauTotalPaye >= $totalFacture) {
-                $requete = $this->pdo->prepare("
-                 UPDATE FACTURE_FOURNISSEUR
-                SET statut_fournisseur = 'PAYEE'
-                WHERE id_facture_fournisseur = :id
-    ");
-
-    $requete->execute([
-        'id' => $idFacture
-    ]);
-}
+            if (!$audit->enregistrer(
+                'CREATION',
+                'Création du paiement fournisseur',
+                'PAIEMENT_FOURNISSEUR',
+                $idPaiement,
+                null,
+                [
+                    'date_paiement' => $date,
+                    'montant' => $montant,
+                    'mode_paiement' => $mode,
+                    'reference_paiement' => $reference !== '' ? $reference : null,
+                    'id_facture_fournisseur' => $idFacture,
+                    'id_ecriture' => $idEcriture
+                ]
+            )) {
+                throw new RuntimeException(
+                    "La trace d’audit du paiement fournisseur n’a pas pu être enregistrée."
+                );
+            }
 
             $this->pdo->commit();
 

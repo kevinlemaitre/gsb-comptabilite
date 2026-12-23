@@ -134,28 +134,40 @@ public function balanceGenerale(): void
 
     $balance = $ecriture->obtenirBalanceGenerale();
 
-    $totalDebit = 0;
-    $totalCredit = 0;
-    $totalSoldeDebiteur = 0;
-    $totalSoldeCrediteur = 0;
+    $totalDebitCentimes = 0;
+    $totalCreditCentimes = 0;
+    $totalSoldeDebiteurCentimes = 0;
+    $totalSoldeCrediteurCentimes = 0;
 
     foreach ($balance as &$ligne) {
-        $debit = (float) $ligne['total_debit'];
-        $credit = (float) $ligne['total_credit'];
+        $debit = Montant::versCentimes((string) $ligne['total_debit']);
+        $credit = Montant::versCentimes((string) $ligne['total_credit']);
+        $soldeDebiteur = max(0, $debit - $credit);
+        $soldeCrediteur = max(0, $credit - $debit);
 
-        $ligne['solde_debiteur'] = max(0, $debit - $credit);
-        $ligne['solde_crediteur'] = max(0, $credit - $debit);
+        $ligne['solde_debiteur'] = Montant::enDecimal($soldeDebiteur);
+        $ligne['solde_crediteur'] = Montant::enDecimal($soldeCrediteur);
 
-        $totalDebit += $debit;
-        $totalCredit += $credit;
+        $totalDebitCentimes = Montant::ajouterCentimes($totalDebitCentimes, $debit);
+        $totalCreditCentimes = Montant::ajouterCentimes($totalCreditCentimes, $credit);
 
-        $totalSoldeDebiteur += $ligne['solde_debiteur'];
-        $totalSoldeCrediteur += $ligne['solde_crediteur'];
+        $totalSoldeDebiteurCentimes = Montant::ajouterCentimes(
+            $totalSoldeDebiteurCentimes,
+            $soldeDebiteur
+        );
+        $totalSoldeCrediteurCentimes = Montant::ajouterCentimes(
+            $totalSoldeCrediteurCentimes,
+            $soldeCrediteur
+        );
     }
 
     unset($ligne);
 
-    $equilibree = round($totalDebit, 2) === round($totalCredit, 2);
+    $totalDebit = Montant::enDecimal($totalDebitCentimes);
+    $totalCredit = Montant::enDecimal($totalCreditCentimes);
+    $totalSoldeDebiteur = Montant::enDecimal($totalSoldeDebiteurCentimes);
+    $totalSoldeCrediteur = Montant::enDecimal($totalSoldeCrediteurCentimes);
+    $equilibree = $totalDebitCentimes === $totalCreditCentimes;
 
     ob_start();
     require __DIR__ . '/../vues/pdf/balance_generale.php';

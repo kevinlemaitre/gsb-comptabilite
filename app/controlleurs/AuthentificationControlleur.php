@@ -65,7 +65,8 @@ public function connexion(): void
                 'nom_utilisateur' => $utilisateur['nom_utilisateur'],
                 'prenom_utilisateur' => $utilisateur['prenom_utilisateur'],
                 'email_utilisateur' => $utilisateur['email_utilisateur'],
-                'role' => $utilisateur['role']
+                'role' => $utilisateur['role'],
+                'version_session' => $utilisateur['version_session']
             ];
 
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));

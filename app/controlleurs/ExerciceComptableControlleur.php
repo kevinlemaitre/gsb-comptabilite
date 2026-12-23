@@ -5,10 +5,12 @@ require_once __DIR__ . '/../modeles/ExerciceComptable.php';
 
 class ExerciceComptableControlleur
 {
+    private PDO $pdo;
     private ExerciceComptable $exercice;
 
     public function __construct(PDO $pdo)
     {
+        $this->pdo = $pdo;
         $this->exercice = new ExerciceComptable($pdo);
     }
 
@@ -317,8 +319,16 @@ public function cloturer(): void
         $this->rediriger();
     }
 
-    // Clôture de l'exercice
-    $this->exercice->cloturer($id);
+    try {
+        $this->exercice->cloturer($id);
+    } catch (DomainException $exception) {
+        $_SESSION['message'] = [
+            'type' => 'error',
+            'texte' => $exception->getMessage()
+        ];
+
+        $this->rediriger();
+    }
 
     // Enregistrement dans l'historique d'audit
     require_once __DIR__ . '/../modeles/HistoriqueAudit.php';

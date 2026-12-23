@@ -1,14 +1,19 @@
 <?php
 
 require_once __DIR__ . '/../modeles/Fournisseur.php';
+require_once __DIR__ . '/../modeles/HistoriqueAudit.php';
 
 class FournisseurControlleur
 {
+    private PDO $pdo;
     private Fournisseur $fournisseur;
+    private HistoriqueAudit $audit;
 
     public function __construct(PDO $pdo)
     {
+        $this->pdo = $pdo;
         $this->fournisseur = new Fournisseur($pdo);
+        $this->audit = new HistoriqueAudit($pdo);
     }
 
     // Afficher la liste des fournisseurs
@@ -89,7 +94,34 @@ public function creer()
         }
 
         if (empty($erreurs)) {
-            $this->fournisseur->ajouter($donnees);
+            $this->pdo->beginTransaction();
+
+            try {
+                if (!$this->fournisseur->ajouter($donnees)) {
+                    throw new RuntimeException('La création du fournisseur a échoué.');
+                }
+
+                $idFournisseur = (int) $this->pdo->lastInsertId();
+
+                if (!$this->audit->enregistrer(
+                    'CREATION',
+                    'Création du fournisseur',
+                    'FOURNISSEUR',
+                    $idFournisseur,
+                    null,
+                    $donnees
+                )) {
+                    throw new RuntimeException('La trace d’audit du fournisseur n’a pas pu être enregistrée.');
+                }
+
+                $this->pdo->commit();
+            } catch (Throwable $e) {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+
+                throw $e;
+            }
 
             $_SESSION['message_succes'] = 'Le fournisseur a été ajouté avec succès !';
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -184,7 +216,32 @@ public function modifier()
         }
 
         if (empty($erreurs)) {
-            $this->fournisseur->modifier($id, $donnees);
+            $this->pdo->beginTransaction();
+
+            try {
+                if (!$this->fournisseur->modifier($id, $donnees)) {
+                    throw new RuntimeException('La modification du fournisseur a échoué.');
+                }
+
+                if (!$this->audit->enregistrer(
+                    'MODIFICATION',
+                    'Modification du fournisseur',
+                    'FOURNISSEUR',
+                    $id,
+                    $fournisseur,
+                    $donnees
+                )) {
+                    throw new RuntimeException('La trace d’audit du fournisseur n’a pas pu être enregistrée.');
+                }
+
+                $this->pdo->commit();
+            } catch (Throwable $e) {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+
+                throw $e;
+            }
 
             $_SESSION['message_succes'] = 'Le fournisseur a été modifié avec succès !';
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));

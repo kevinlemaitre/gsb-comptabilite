@@ -24,7 +24,8 @@ $e = fn($valeur) => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
     <select name="statut">
         <option value="">Tous les statuts</option>
         <option value="BROUILLON" <?= ($statut ?? '') === 'BROUILLON' ? 'selected' : '' ?>>Brouillon</option>
-        <option value="VALIDEE" <?= ($statut ?? '') === 'VALIDEE' ? 'selected' : '' ?>>Validée</option>
+        <option value="EN_ATTENTE" <?= ($statut ?? '') === 'EN_ATTENTE' ? 'selected' : '' ?>>En attente de règlement</option>
+        <option value="PAYEE" <?= ($statut ?? '') === 'PAYEE' ? 'selected' : '' ?>>Payée</option>
         <option value="ANNULEE" <?= ($statut ?? '') === 'ANNULEE' ? 'selected' : '' ?>>Annulée</option>
     </select>
 
@@ -56,11 +57,12 @@ $e = fn($valeur) => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
                     <td><?= $e($facture['nom_client'] . ' ' . $facture['prenom_client']) ?></td>
                     <td><?= $e($facture['date_emission_client']) ?></td>
                     <td><?= $e($facture['date_echeance_client']) ?></td>
-                    <td><?= number_format((float) $facture['montant_ttc_client'], 2, ',', ' ') ?> €</td>
+                    <td><?= Montant::formaterDecimal($facture['montant_ttc_client']) ?> €</td>
                     <td>
                         <?php
                         $classeStatutFacture = match ($facture['statut_client']) {
-                            'VALIDEE' => 'badge-validee',
+                            'EN_ATTENTE' => 'badge-validee',
+                            'PAYEE' => 'badge-payee',
                             'ANNULEE' => 'badge-annulee',
                             default => 'badge-brouillon',
                         };

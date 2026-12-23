@@ -5,10 +5,12 @@ require_once __DIR__ . '/../modeles/FactureClient.php';
 
 class FactureClientControlleur
 {
+    private PDO $pdo;
     private FactureClient $factureClient;
 
     public function __construct(PDO $pdo)
     {
+        $this->pdo = $pdo;
         $this->factureClient = new FactureClient($pdo);
     }
 
@@ -77,10 +79,18 @@ class FactureClientControlleur
             }
         }
 
+        try {
+            $montantHTCentimes = Montant::versCentimes(
+                (string) $donnees['montant_ht'],
+                false
+            );
+        } catch (InvalidArgumentException $exception) {
+            return "Le montant HT doit comporter au maximum deux décimales.";
+        }
+
         if (
-            !is_numeric($donnees['montant_ht'])
-            || (float) $donnees['montant_ht'] <= 0
-            || (float) $donnees['montant_ht'] > 99999999.99
+            $montantHTCentimes <= 0
+            || $montantHTCentimes > Montant::MONTANT_MAX_CENTIMES
         ) {
             return "Le montant HT doit être supérieur à zéro et valide.";
         }

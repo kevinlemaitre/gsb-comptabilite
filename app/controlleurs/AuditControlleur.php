@@ -23,6 +23,7 @@ class AuditControlleur
             'MODIFICATION',
             'SUPPRESSION',
             'VALIDATION',
+            'CONTREPASSATION',
             'CLOTURE',
             'CHANGEMENT_STATUT'
         ];
@@ -41,10 +42,18 @@ class AuditControlleur
             'ECRITURE_COMPTABLE'
         ];
 
-        $typeAction = $_GET['type_action'] ?? '';
-        $entite = $_GET['entite'] ?? '';
-        $dateDebut = $_GET['date_debut'] ?? '';
-        $dateFin = $_GET['date_fin'] ?? '';
+        $typeAction = is_string($_GET['type_action'] ?? null)
+            ? $_GET['type_action']
+            : '';
+        $entite = is_string($_GET['entite'] ?? null)
+            ? $_GET['entite']
+            : '';
+        $dateDebut = is_string($_GET['date_debut'] ?? null)
+            ? $_GET['date_debut']
+            : '';
+        $dateFin = is_string($_GET['date_fin'] ?? null)
+            ? $_GET['date_fin']
+            : '';
 
         if (!in_array($typeAction, $typesAutorises, true)) {
             $typeAction = '';

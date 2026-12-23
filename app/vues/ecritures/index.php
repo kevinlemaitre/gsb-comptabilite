@@ -45,11 +45,11 @@
                             </td>
 
                             <td>
-                                <?= number_format((float) $ecriture['total_debit'], 2, ',', ' ') ?> €
+                                <?= Montant::formaterDecimal($ecriture['total_debit']) ?> €
                             </td>
 
                             <td>
-                                <?= number_format((float) $ecriture['total_credit'], 2, ',', ' ') ?> €
+                                <?= Montant::formaterDecimal($ecriture['total_credit']) ?> €
                             </td>
 
                             <td>

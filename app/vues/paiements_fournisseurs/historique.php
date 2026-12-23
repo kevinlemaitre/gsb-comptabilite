@@ -31,12 +31,7 @@
                         </td>
 
                         <td>
-                            <?= number_format(
-                                (float) $paiement['montant_paiement_fournisseur'],
-                                2,
-                                ',',
-                                ' '
-                            ) ?> €
+                            <?= Montant::formaterDecimal($paiement['montant_paiement_fournisseur']) ?> €
                         </td>
 
                         <td>

@@ -159,6 +159,19 @@ class Utilisateur
         ]);
     }
 
+    public function verrouillerAdministrateursActifs(): int
+    {
+        $requete = $this->pdo->query("
+            SELECT id_utilisateur
+            FROM UTILISATEUR
+            WHERE role = 'Administrateur'
+              AND actif_utilisateur = 1
+            FOR UPDATE
+        ");
+
+        return count($requete->fetchAll(PDO::FETCH_COLUMN));
+    }
+
     public function emailExiste(string $email, ?int $idExclu = null): bool
     {
         $sql = "SELECT COUNT(*)

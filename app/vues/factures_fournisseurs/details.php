@@ -73,7 +73,15 @@
             <tr>
                 <th>Statut</th>
                 <td>
-                    <span class="badge-<?= strtolower(htmlspecialchars($facture['statut_fournisseur'])) ?>">
+                    <?php
+                    $classeStatut = match ($facture['statut_fournisseur']) {
+                        'EN_ATTENTE' => 'badge-validee',
+                        'PAYEE' => 'badge-payee',
+                        'ANNULEE' => 'badge-annulee',
+                        default => 'badge-brouillon',
+                    };
+                    ?>
+                    <span class="<?= $classeStatut ?>">
                         <?= htmlspecialchars($facture['statut_fournisseur']) ?>
                     </span>
                 </td>
@@ -90,14 +98,14 @@
             <tr>
                 <th>Montant HT</th>
                 <td>
-                    <?= number_format((float) $facture['montant_ht_fournisseur'], 2, ',', ' ') ?> €
+                    <?= Montant::formaterDecimal($facture['montant_ht_fournisseur']) ?> €
                 </td>
             </tr>
 
             <tr>
                 <th>TVA (20 %)</th>
                 <td>
-                    <?= number_format((float) $facture['montant_tva_fournisseur'], 2, ',', ' ') ?> €
+                    <?= Montant::formaterDecimal($facture['montant_tva_fournisseur']) ?> €
                 </td>
             </tr>
 
@@ -105,7 +113,7 @@
                 <th>Montant TTC</th>
                 <td>
                     <strong>
-                        <?= number_format((float) $facture['montant_ttc_fournisseur'], 2, ',', ' ') ?> €
+                        <?= Montant::formaterDecimal($facture['montant_ttc_fournisseur']) ?> €
                     </strong>
                 </td>
             </tr>
@@ -173,11 +181,11 @@
 
                     <?php foreach ($lignes as $ligne): ?>
                         <?php
-                        $debit = (float) $ligne['montant_debit'];
-                        $credit = (float) $ligne['montant_credit'];
+                        $debit = Montant::versCentimes((string) $ligne['montant_debit']);
+                        $credit = Montant::versCentimes((string) $ligne['montant_credit']);
 
-                        $totalDebit += $debit;
-                        $totalCredit += $credit;
+                        $totalDebit = Montant::ajouterCentimes($totalDebit, $debit);
+                        $totalCredit = Montant::ajouterCentimes($totalCredit, $credit);
                         ?>
 
                         <tr>
@@ -190,11 +198,11 @@
                             </td>
 
                             <td>
-                                <?= number_format($debit, 2, ',', ' ') ?> €
+                                <?= Montant::formaterCentimesSansDevise($debit) ?> €
                             </td>
 
                             <td>
-                                <?= number_format($credit, 2, ',', ' ') ?> €
+                                <?= Montant::formaterCentimesSansDevise($credit) ?> €
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -203,14 +211,14 @@
                 <tfoot>
                     <tr>
                         <th colspan="2">Totaux</th>
-                        <th><?= number_format($totalDebit, 2, ',', ' ') ?> €</th>
-                        <th><?= number_format($totalCredit, 2, ',', ' ') ?> €</th>
+                        <th><?= Montant::formaterCentimesSansDevise($totalDebit) ?> €</th>
+                        <th><?= Montant::formaterCentimesSansDevise($totalCredit) ?> €</th>
                     </tr>
                 </tfoot>
             </table>
         </div>
 
-        <?php if (round($totalDebit, 2) === round($totalCredit, 2)): ?>
+        <?php if ($totalDebit === $totalCredit): ?>
             <p class="alert alert-success">
                 L'écriture comptable est équilibrée.
             </p>

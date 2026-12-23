@@ -57,11 +57,11 @@
                         </td>
 
                         <td class="montant">
-                            <?= number_format((float) $ligne['montant_debit'], 2, ',', ' ') ?>
+                            <?= Montant::formaterDecimal($ligne['montant_debit']) ?>
                         </td>
 
                         <td class="montant">
-                            <?= number_format((float) $ligne['montant_credit'], 2, ',', ' ') ?>
+                            <?= Montant::formaterDecimal($ligne['montant_credit']) ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

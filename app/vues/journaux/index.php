@@ -2,9 +2,11 @@
 <div class="page-header">
     <h1>Journaux comptables</h1>
 
-    <a href="index.php?page=creer_journal" class="btn btn-primary">
-        Nouveau journal
-    </a>
+    <?php if (($_SESSION['utilisateur']['role'] ?? '') === 'Administrateur'): ?>
+        <a href="index.php?page=creer_journal" class="btn btn-primary">
+            Nouveau journal
+        </a>
+    <?php endif; ?>
 </div>
 
 <form method="GET" action="index.php" class="search-form">
@@ -65,6 +67,7 @@
 
                         
                         <td>
+                            <?php if (($_SESSION['utilisateur']['role'] ?? '') === 'Administrateur'): ?>
                             <a href="index.php?page=modifier_journal&id=<?= (int) $journal['id_journal'] ?>"
                             class="btn btn-primary">
                             Modifier
@@ -87,6 +90,7 @@
                         <?= $journal['actif_journal'] ? 'Désactiver' : 'Réactiver' ?>
                         </button>
                         </form>
+                            <?php endif; ?>
                         </td>
 
                     </tr>

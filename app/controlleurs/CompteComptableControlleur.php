@@ -2,14 +2,19 @@
 <?php
 
 require_once __DIR__ . '/../modeles/CompteComptable.php';
+require_once __DIR__ . '/../modeles/HistoriqueAudit.php';
 
 class CompteComptableControlleur
 {
+    private PDO $pdo;
     private CompteComptable $compte;
+    private HistoriqueAudit $audit;
 
     public function __construct(PDO $pdo)
     {
+        $this->pdo = $pdo;
         $this->compte = new CompteComptable($pdo);
+        $this->audit = new HistoriqueAudit($pdo);
     }
 
     // Afficher les comptes comptables
@@ -84,12 +89,33 @@ public function creer()
 
         if (empty($erreurs)) {
             try {
-                $this->compte->ajouter([
+                $this->pdo->beginTransaction();
+
+                $donnees = [
                     'numero_compte' => $numero,
                     'libelle_compte' => $libelle,
                     'classe' => $classe,
                     'compte_parent' => $parent !== '' ? $parent : null
-                ]);
+                ];
+
+                if (!$this->compte->ajouter($donnees)) {
+                    throw new RuntimeException('La création du compte comptable a échoué.');
+                }
+
+                $idCompte = (int) $this->pdo->lastInsertId();
+
+                if (!$this->audit->enregistrer(
+                    'CREATION',
+                    'Création du compte comptable',
+                    'COMPTE_COMPTABLE',
+                    $idCompte,
+                    null,
+                    $donnees
+                )) {
+                    throw new RuntimeException('La trace d’audit du compte comptable n’a pas pu être enregistrée.');
+                }
+
+                $this->pdo->commit();
 
                 $_SESSION['message_succes'] = 'Le compte comptable a été ajouté.';
                 $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -97,7 +123,15 @@ public function creer()
                 header('Location: index.php?page=comptes');
                 exit;
 
-            } catch (PDOException $e) {
+            } catch (Throwable $e) {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+
+                if (!($e instanceof PDOException)) {
+                    throw $e;
+                }
+
                 $erreurs[] = 'Impossible d’ajouter ce compte. Vérifiez son numéro et son compte parent.';
             }
         }
@@ -175,14 +209,40 @@ public function modifier()
             $erreurs[] = 'Un compte ne peut pas être son propre parent.';
         }
 
+        if (
+            empty($erreurs)
+            && $this->compte->estUtiliseDansEcritures($id)
+        ) {
+            $erreurs[] = 'Ce compte est utilisé dans une écriture et ne peut plus être modifié.';
+        }
+
         if (empty($erreurs)) {
             try {
-                $this->compte->modifier($id, [
+                $this->pdo->beginTransaction();
+
+                $donnees = [
                     'numero_compte' => $numero,
                     'libelle_compte' => $libelle,
                     'classe' => $classe,
                     'compte_parent' => $parent !== '' ? $parent : null
-                ]);
+                ];
+
+                if (!$this->compte->modifier($id, $donnees)) {
+                    throw new RuntimeException('La modification du compte comptable a échoué.');
+                }
+
+                if (!$this->audit->enregistrer(
+                    'MODIFICATION',
+                    'Modification du compte comptable',
+                    'COMPTE_COMPTABLE',
+                    $id,
+                    $compte,
+                    $donnees
+                )) {
+                    throw new RuntimeException('La trace d’audit du compte comptable n’a pas pu être enregistrée.');
+                }
+
+                $this->pdo->commit();
 
                 $_SESSION['message_succes'] = 'Le compte comptable a été modifié.';
                 $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -190,8 +250,18 @@ public function modifier()
                 header('Location: index.php?page=comptes');
                 exit;
 
-            } catch (PDOException $e) {
-                $erreurs[] = 'Impossible de modifier ce compte. Vérifiez son numéro et son compte parent.';
+            } catch (Throwable $e) {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+
+                if ($e instanceof DomainException) {
+                    $erreurs[] = $e->getMessage();
+                } elseif (!($e instanceof PDOException)) {
+                    throw $e;
+                } else {
+                    $erreurs[] = 'Impossible de modifier ce compte. Vérifiez son numéro et son compte parent.';
+                }
             }
         }
 
@@ -246,7 +316,24 @@ public function changerStatut(): void
     $nouvelEtat = !(bool) $compte['actif_compte'];
 
     try {
-        $this->compte->changerStatut($id, $nouvelEtat);
+        $this->pdo->beginTransaction();
+
+        if (!$this->compte->changerStatut($id, $nouvelEtat)) {
+            throw new RuntimeException('Le changement de statut du compte a échoué.');
+        }
+
+        if (!$this->audit->enregistrer(
+            'CHANGEMENT_STATUT',
+            'Changement du statut du compte comptable',
+            'COMPTE_COMPTABLE',
+            $id,
+            ['actif_compte' => (bool) $compte['actif_compte']],
+            ['actif_compte' => $nouvelEtat]
+        )) {
+            throw new RuntimeException('La trace d’audit du compte comptable n’a pas pu être enregistrée.');
+        }
+
+        $this->pdo->commit();
 
         $_SESSION['message_succes'] = $nouvelEtat
             ? 'Compte réactivé avec succès.'
@@ -258,7 +345,15 @@ public function changerStatut(): void
         header('Location: index.php?page=comptes');
         exit;
 
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
+        if ($this->pdo->inTransaction()) {
+            $this->pdo->rollBack();
+        }
+
+        if (!($e instanceof PDOException)) {
+            throw $e;
+        }
+
         die('Une erreur est survenue lors du changement de statut.');
     }
 }

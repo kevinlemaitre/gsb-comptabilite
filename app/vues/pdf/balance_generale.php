@@ -136,39 +136,19 @@
                     </td>
 
                     <td class="montant">
-                        <?= number_format(
-                            (float) $ligne['total_debit'],
-                            2,
-                            ',',
-                            ' '
-                        ) ?>
+                        <?= Montant::formaterDecimal($ligne['total_debit']) ?>
                     </td>
 
                     <td class="montant">
-                        <?= number_format(
-                            (float) $ligne['total_credit'],
-                            2,
-                            ',',
-                            ' '
-                        ) ?>
+                        <?= Montant::formaterDecimal($ligne['total_credit']) ?>
                     </td>
 
                     <td class="montant">
-                        <?= number_format(
-                            $ligne['solde_debiteur'],
-                            2,
-                            ',',
-                            ' '
-                        ) ?>
+                        <?= Montant::formaterDecimal($ligne['solde_debiteur']) ?>
                     </td>
 
                     <td class="montant">
-                        <?= number_format(
-                            $ligne['solde_crediteur'],
-                            2,
-                            ',',
-                            ' '
-                        ) ?>
+                        <?= Montant::formaterDecimal($ligne['solde_crediteur']) ?>
                     </td>
 
                 </tr>
@@ -184,29 +164,19 @@
                 <td colspan="2">TOTAUX GÉNÉRAUX</td>
 
                 <td class="montant">
-                    <?= number_format($totalDebit, 2, ',', ' ') ?> €
+                    <?= Montant::formaterDecimal($totalDebit) ?> €
                 </td>
 
                 <td class="montant">
-                    <?= number_format($totalCredit, 2, ',', ' ') ?> €
+                    <?= Montant::formaterDecimal($totalCredit) ?> €
                 </td>
 
                 <td class="montant">
-                    <?= number_format(
-                        $totalSoldeDebiteur,
-                        2,
-                        ',',
-                        ' '
-                    ) ?> €
+                    <?= Montant::formaterDecimal($totalSoldeDebiteur) ?> €
                 </td>
 
                 <td class="montant">
-                    <?= number_format(
-                        $totalSoldeCrediteur,
-                        2,
-                        ',',
-                        ' '
-                    ) ?> €
+                    <?= Montant::formaterDecimal($totalSoldeCrediteur) ?> €
                 </td>
 
             </tr>

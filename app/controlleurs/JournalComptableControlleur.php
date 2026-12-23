@@ -2,14 +2,19 @@
 <?php
 
 require_once __DIR__ . '/../modeles/JournalComptable.php';
+require_once __DIR__ . '/../modeles/HistoriqueAudit.php';
 
 class JournalComptableControlleur
 {
+    private PDO $pdo;
     private JournalComptable $journal;
+    private HistoriqueAudit $audit;
 
     public function __construct(PDO $pdo)
     {
+        $this->pdo = $pdo;
         $this->journal = new JournalComptable($pdo);
+        $this->audit = new HistoriqueAudit($pdo);
     }
 
     
@@ -70,11 +75,32 @@ public function index(): void
 
             if (empty($erreurs)) {
                 try {
-                    $this->journal->ajouter([
+                    $this->pdo->beginTransaction();
+
+                    $donnees = [
                         'code_journal' => $code,
                         'libelle_journal' => $libelle,
                         'type_journal' => $type
-                    ]);
+                    ];
+
+                    if (!$this->journal->ajouter($donnees)) {
+                        throw new RuntimeException('La création du journal comptable a échoué.');
+                    }
+
+                    $idJournal = (int) $this->pdo->lastInsertId();
+
+                    if (!$this->audit->enregistrer(
+                        'CREATION',
+                        'Création du journal comptable',
+                        'JOURNAL_COMPTABLE',
+                        $idJournal,
+                        null,
+                        $donnees
+                    )) {
+                        throw new RuntimeException('La trace d’audit du journal comptable n’a pas pu être enregistrée.');
+                    }
+
+                    $this->pdo->commit();
 
                     $_SESSION['message_succes'] = 'Journal ajouté avec succès.';
                     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -82,7 +108,15 @@ public function index(): void
                     header('Location: index.php?page=journaux');
                     exit;
 
-                } catch (PDOException $e) {
+                } catch (Throwable $e) {
+                    if ($this->pdo->inTransaction()) {
+                        $this->pdo->rollBack();
+                    }
+
+                    if (!($e instanceof PDOException)) {
+                        throw $e;
+                    }
+
                     $erreurs[] = 'Ce code journal existe déjà ou une erreur est survenue.';
                 }
             }
@@ -156,11 +190,30 @@ public function modifier(): void
 
         if (empty($erreurs)) {
             try {
-                $this->journal->modifier($id, [
+                $this->pdo->beginTransaction();
+
+                $donnees = [
                     'code_journal' => $code,
                     'libelle_journal' => $libelle,
                     'type_journal' => $type
-                ]);
+                ];
+
+                if (!$this->journal->modifier($id, $donnees)) {
+                    throw new RuntimeException('La modification du journal comptable a échoué.');
+                }
+
+                if (!$this->audit->enregistrer(
+                    'MODIFICATION',
+                    'Modification du journal comptable',
+                    'JOURNAL_COMPTABLE',
+                    $id,
+                    $journal,
+                    $donnees
+                )) {
+                    throw new RuntimeException('La trace d’audit du journal comptable n’a pas pu être enregistrée.');
+                }
+
+                $this->pdo->commit();
 
                 $_SESSION['message_succes'] = 'Journal modifié avec succès.';
                 $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -168,7 +221,15 @@ public function modifier(): void
                 header('Location: index.php?page=journaux');
                 exit;
 
-            } catch (PDOException $e) {
+            } catch (Throwable $e) {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+
+                if (!($e instanceof PDOException)) {
+                    throw $e;
+                }
+
                 $erreurs[] = 'Ce code journal existe déjà ou une erreur est survenue.';
             }
         }
@@ -226,7 +287,24 @@ public function changerStatut(): void
     $nouvelEtat = !(bool) $journal['actif_journal'];
 
     try {
-        $this->journal->changerStatut($id, $nouvelEtat);
+        $this->pdo->beginTransaction();
+
+        if (!$this->journal->changerStatut($id, $nouvelEtat)) {
+            throw new RuntimeException('Le changement de statut du journal a échoué.');
+        }
+
+        if (!$this->audit->enregistrer(
+            'CHANGEMENT_STATUT',
+            'Changement du statut du journal comptable',
+            'JOURNAL_COMPTABLE',
+            $id,
+            ['actif_journal' => (bool) $journal['actif_journal']],
+            ['actif_journal' => $nouvelEtat]
+        )) {
+            throw new RuntimeException('La trace d’audit du journal comptable n’a pas pu être enregistrée.');
+        }
+
+        $this->pdo->commit();
 
         $_SESSION['message_succes'] = $nouvelEtat
             ? 'Journal réactivé avec succès.'
@@ -238,7 +316,15 @@ public function changerStatut(): void
         header('Location: index.php?page=journaux');
         exit;
 
-    } catch (PDOException $e) {
+    } catch (Throwable $e) {
+        if ($this->pdo->inTransaction()) {
+            $this->pdo->rollBack();
+        }
+
+        if (!($e instanceof PDOException)) {
+            throw $e;
+        }
+
         die('Une erreur est survenue lors du changement de statut.');
     }
 }

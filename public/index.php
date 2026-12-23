@@ -38,6 +38,18 @@ require_once __DIR__ . '/../app/modeles/FactureFournisseur.php';
 // Récupération de la page demandée
 $page = $_GET['page'] ?? 'accueil';
 
+foreach ($_GET as $valeur) {
+    if (!is_string($valeur)) {
+        http_response_code(400);
+        exit('Paramètre de requête invalide.');
+    }
+}
+
+if (!is_string($page)) {
+    http_response_code(400);
+    exit('Route invalide.');
+}
+
 // Définition des routes autorisées
 $routes = [
     'accueil' => [
@@ -312,6 +324,12 @@ $routes = [
     'with_pdo' => true
     ],
 
+    'contrepasser_ecriture' => [
+    'controller' => EcritureComptableControlleur::class,
+    'method' => 'contrepasser',
+    'with_pdo' => true
+    ],
+
     'journal_comptable' => [
     'controller' => ConsultationJournalControlleur::class,
     'method' => 'index',
@@ -374,73 +392,100 @@ $routes = [
 ];
 
 
+$rolesTous = ['Administrateur', 'Comptable', 'Responsable financier'];
+$rolesComptabilite = ['Administrateur', 'Comptable'];
+$rolesConsultation = ['Administrateur', 'Comptable', 'Responsable financier'];
+$rolesFinance = ['Administrateur', 'Responsable financier'];
+$rolesAdministrateur = ['Administrateur'];
+
 $pagesPubliques = ['connexion'];
 
 $rolesAutorises = [
-    'utilisateurs' => ['Administrateur'],
-    'creer_utilisateur' => ['Administrateur'],
-    'modifier_utilisateur' => ['Administrateur'],
-    'changer_statut_utilisateur' => ['Administrateur'],
-
-    'comptes' => ['Administrateur'],
-    'creer_compte' => ['Administrateur'],
-    'modifier_compte' => ['Administrateur'],
-    'changer_statut_compte' => ['Administrateur'],
-
-    'journaux' => ['Administrateur', 'Responsable financier'],
-    'creer_journal' => ['Administrateur'],
-    'modifier_journal' => ['Administrateur'],
-    'changer_statut_journal' => ['Administrateur'],
-
-    'exercices' => ['Administrateur', 'Responsable financier'],
-    'creer_exercice' => ['Administrateur'],
-    'modifier_exercice' => ['Administrateur'],
-    'changer_statut_exercice' => ['Administrateur'],
-    'cloturer_exercice' => ['Administrateur'],
-
-    'factures_clients' => ['Administrateur', 'Comptable'],
-    'creer_facture_client' => ['Administrateur', 'Comptable'],
-    'modifier_facture_client' => ['Administrateur', 'Comptable'],
-    'details_facture_client' => ['Administrateur', 'Comptable', 'Responsable financier'],
-
-    'factures_fournisseurs' => ['Administrateur', 'Comptable'],
-    'creer_facture_fournisseur' => ['Administrateur', 'Comptable'],
-    'modifier_facture_fournisseur' => ['Administrateur', 'Comptable'],
-    'details_facture_fournisseur' => ['Administrateur', 'Comptable', 'Responsable financier'],
-
-    'paiements_clients' => ['Administrateur', 'Comptable', 'Responsable financier'],
-    'creer_paiement_client' => ['Administrateur', 'Comptable'],
-    'historique_paiements_client' => ['Administrateur', 'Comptable', 'Responsable financier'],
-
-    'paiements_fournisseurs' => ['Administrateur', 'Comptable', 'Responsable financier'],
-    'creer_paiement_fournisseur' => ['Administrateur', 'Comptable'],
-    'historique_paiements_fournisseur' => ['Administrateur', 'Comptable', 'Responsable financier'],
-
-    'ecritures' => ['Administrateur', 'Comptable', 'Responsable financier'],
-    'details_ecriture' => ['Administrateur', 'Comptable', 'Responsable financier'],
-    'valider_ecriture' => ['Administrateur', 'Comptable'],
-
-    'journal_comptable' => ['Administrateur', 'Comptable', 'Responsable financier'],
-
-    'grand_livre' => ['Administrateur', 'Comptable', 'Responsable financier'],
-
-    'balance' => ['Administrateur', 'Comptable', 'Responsable financier'],
-
-    'tableau_bord' => ['Administrateur', 'Comptable', 'Responsable financier'],
-
-    'export_facture_client_pdf' => ['Administrateur', 'Comptable'],
-
-    'export_facture_fournisseur_pdf' => ['Administrateur', 'Comptable'],
-
-    'export_journal_pdf' => ['Administrateur', 'Comptable'],
-
-    'export_grand_livre_pdf' => ['Administrateur', 'Comptable'],
-
-    'export_balance_pdf' => ['Administrateur', 'Comptable', 'Responsable financier']
-
+    'accueil' => $rolesTous,
+    'clients' => $rolesTous,
+    'creer_client' => $rolesTous,
+    'modifier_client' => $rolesTous,
+    'activer_client' => $rolesTous,
+    'desactiver_client' => $rolesTous,
+    'fournisseurs' => $rolesTous,
+    'creer_fournisseur' => $rolesTous,
+    'modifier_fournisseur' => $rolesTous,
+    'comptes' => $rolesAdministrateur,
+    'creer_compte' => $rolesAdministrateur,
+    'modifier_compte' => $rolesAdministrateur,
+    'changer_statut_compte' => $rolesAdministrateur,
+    'journaux' => $rolesFinance,
+    'creer_journal' => $rolesAdministrateur,
+    'modifier_journal' => $rolesAdministrateur,
+    'changer_statut_journal' => $rolesAdministrateur,
+    'exercices' => $rolesFinance,
+    'creer_exercice' => $rolesAdministrateur,
+    'modifier_exercice' => $rolesAdministrateur,
+    'changer_statut_exercice' => $rolesAdministrateur,
+    'cloturer_exercice' => $rolesAdministrateur,
+    'deconnexion' => $rolesTous,
+    'utilisateurs' => $rolesAdministrateur,
+    'creer_utilisateur' => $rolesAdministrateur,
+    'modifier_utilisateur' => $rolesAdministrateur,
+    'changer_statut_utilisateur' => $rolesAdministrateur,
+    'factures_clients' => $rolesComptabilite,
+    'creer_facture_client' => $rolesComptabilite,
+    'modifier_facture_client' => $rolesComptabilite,
+    'details_facture_client' => $rolesConsultation,
+    'factures_fournisseurs' => $rolesComptabilite,
+    'creer_facture_fournisseur' => $rolesComptabilite,
+    'modifier_facture_fournisseur' => $rolesComptabilite,
+    'details_facture_fournisseur' => $rolesConsultation,
+    'paiements_clients' => $rolesConsultation,
+    'creer_paiement_client' => $rolesComptabilite,
+    'historique_paiements_client' => $rolesConsultation,
+    'paiements_fournisseurs' => $rolesConsultation,
+    'creer_paiement_fournisseur' => $rolesComptabilite,
+    'historique_paiements_fournisseur' => $rolesConsultation,
+    'ecritures' => $rolesConsultation,
+    'details_ecriture' => $rolesConsultation,
+    'valider_ecriture' => $rolesComptabilite,
+    'contrepasser_ecriture' => $rolesComptabilite,
+    'journal_comptable' => $rolesConsultation,
+    'grand_livre' => $rolesConsultation,
+    'balance' => $rolesConsultation,
+    'tableau_bord' => $rolesConsultation,
+    'export_facture_client_pdf' => $rolesComptabilite,
+    'export_facture_fournisseur_pdf' => $rolesComptabilite,
+    'export_journal_pdf' => $rolesComptabilite,
+    'export_grand_livre_pdf' => $rolesComptabilite,
+    'export_balance_pdf' => $rolesConsultation,
+    'audit' => $rolesAdministrateur
 ];
 
-$page = $_GET['page'] ?? 'accueil';
+$routesSansAutorisation = array_diff(
+    array_keys($routes),
+    array_merge($pagesPubliques, array_keys($rolesAutorises))
+);
+
+if ($routesSansAutorisation !== []) {
+    throw new LogicException(
+        'Des routes n’ont pas de permission explicite : '
+        . implode(', ', $routesSansAutorisation)
+    );
+}
+
+if (isset($_SESSION['utilisateur'])) {
+    require_once __DIR__ . '/../app/modeles/Authentification.php';
+
+    $authentification = new Authentification($pdo);
+    $utilisateurSessionValide = is_array($_SESSION['utilisateur'])
+        && $authentification->sessionValide($_SESSION['utilisateur']);
+
+    if (!$utilisateurSessionValide) {
+        $_SESSION = [];
+        session_regenerate_id(true);
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+        header('Location: index.php?page=connexion');
+        exit;
+    }
+}
 
 if (!in_array($page, $pagesPubliques, true)) {
     if (empty($_SESSION['utilisateur'])) {
@@ -455,6 +500,27 @@ if (isset($rolesAutorises[$page])) {
     if (!in_array($role, $rolesAutorises[$page], true)) {
         http_response_code(403);
         exit('Accès interdit : vous ne possédez pas les droits nécessaires.');
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    foreach ($_POST as $valeur) {
+        if (!is_string($valeur)) {
+            http_response_code(400);
+            exit('Données de formulaire invalides.');
+        }
+    }
+
+    $jetonCSRF = $_POST['csrf_token'] ?? null;
+
+    if (
+        !is_string($jetonCSRF)
+        || !isset($_SESSION['csrf_token'])
+        || !is_string($_SESSION['csrf_token'])
+        || !hash_equals($_SESSION['csrf_token'], $jetonCSRF)
+    ) {
+        http_response_code(403);
+        exit('Jeton de sécurité invalide.');
     }
 }
 

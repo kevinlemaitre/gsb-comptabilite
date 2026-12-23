@@ -30,7 +30,7 @@
     <div class="dashboard-card">
         <h3>Chiffre d'affaires</h3>
         <p class="dashboard-value">
-            <?= number_format($indicateurs['chiffre_affaires'], 2, ',', ' ') ?> €
+            <?= Montant::formaterDecimal($indicateurs['chiffre_affaires']) ?> €
         </p>
         <span>Compte 707</span>
     </div>
@@ -38,7 +38,7 @@
     <div class="dashboard-card">
         <h3>Total des achats</h3>
         <p class="dashboard-value">
-            <?= number_format($indicateurs['total_achats'], 2, ',', ' ') ?> €
+            <?= Montant::formaterDecimal($indicateurs['total_achats']) ?> €
         </p>
         <span>Compte 607</span>
     </div>
@@ -46,7 +46,7 @@
     <div class="dashboard-card">
         <h3>Trésorerie comptable</h3>
         <p class="dashboard-value">
-            <?= number_format($indicateurs['tresorerie'], 2, ',', ' ') ?> €
+            <?= Montant::formaterDecimal($indicateurs['tresorerie']) ?> €
         </p>
         <span>Compte 512</span>
     </div>
@@ -54,7 +54,7 @@
     <div class="dashboard-card">
         <h3>Créances clients</h3>
         <p class="dashboard-value">
-            <?= number_format($indicateurs['creances_clients'], 2, ',', ' ') ?> €
+            <?= Montant::formaterDecimal($indicateurs['creances_clients']) ?> €
         </p>
         <span>Compte 411</span>
     </div>
@@ -62,7 +62,7 @@
     <div class="dashboard-card">
         <h3>Dettes fournisseurs</h3>
         <p class="dashboard-value">
-            <?= number_format($indicateurs['dettes_fournisseurs'], 2, ',', ' ') ?> €
+            <?= Montant::formaterDecimal($indicateurs['dettes_fournisseurs']) ?> €
         </p>
         <span>Compte 401</span>
     </div>
@@ -75,7 +75,7 @@
         </p>
         <span>Factures restant à régler</span>
         <p>
-            <?= number_format($indicateursFactures['reste_clients'], 2, ',', ' ') ?> €
+            <?= Montant::formaterDecimal($indicateursFactures['reste_clients']) ?> €
         </p>
     </div>
 
@@ -86,7 +86,7 @@
         </p>
         <span>Factures restant à régler</span>
         <p>
-            <?= number_format($indicateursFactures['reste_fournisseurs'], 2, ',', ' ') ?> €
+            <?= Montant::formaterDecimal($indicateursFactures['reste_fournisseurs']) ?> €
         </p>
     </div>
     

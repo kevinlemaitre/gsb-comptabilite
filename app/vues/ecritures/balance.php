@@ -42,19 +42,19 @@
                         </td>
 
                         <td class="montant">
-                            <?= number_format((float) $compte['total_debit'], 2, ',', ' ') ?>
+                            <?= Montant::formaterDecimal($compte['total_debit']) ?>
                         </td>
 
                         <td class="montant">
-                            <?= number_format((float) $compte['total_credit'], 2, ',', ' ') ?>
+                            <?= Montant::formaterDecimal($compte['total_credit']) ?>
                         </td>
 
                         <td class="montant">
-                            <?= number_format($compte['solde_debiteur'], 2, ',', ' ') ?>
+                            <?= Montant::formaterDecimal($compte['solde_debiteur']) ?>
                         </td>
 
                         <td class="montant">
-                            <?= number_format($compte['solde_crediteur'], 2, ',', ' ') ?>
+                            <?= Montant::formaterDecimal($compte['solde_crediteur']) ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -63,19 +63,19 @@
                     <th colspan="2">Totaux généraux</th>
 
                     <th class="montant">
-                        <?= number_format($totalDebit, 2, ',', ' ') ?>
+                        <?= Montant::formaterDecimal($totalDebit) ?>
                     </th>
 
                     <th class="montant">
-                        <?= number_format($totalCredit, 2, ',', ' ') ?>
+                        <?= Montant::formaterDecimal($totalCredit) ?>
                     </th>
 
                     <th class="montant">
-                        <?= number_format($totalSoldeDebiteur, 2, ',', ' ') ?>
+                        <?= Montant::formaterDecimal($totalSoldeDebiteur) ?>
                     </th>
 
                     <th class="montant">
-                        <?= number_format($totalSoldeCrediteur, 2, ',', ' ') ?>
+                        <?= Montant::formaterDecimal($totalSoldeCrediteur) ?>
                     </th>
                 </tr>
 
@@ -88,7 +88,7 @@
     <div class="info-card">
         <h3>Contrôle de la balance</h3>
 
-        <?php if (round($totalDebit, 2) === round($totalCredit, 2)): ?>
+        <?php if ($equilibree): ?>
             <p>La balance est équilibrée : le total des débits est égal au total des crédits.</p>
         <?php else: ?>
             <p>Attention : la balance présente un écart entre les débits et les crédits.</p>

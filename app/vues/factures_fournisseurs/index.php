@@ -33,11 +33,14 @@
             <option value="BROUILLON" <?= ($statut ?? '') === 'BROUILLON' ? 'selected' : '' ?>>
                 Brouillon
             </option>
-            <option value="VALIDEE" <?= ($statut ?? '') === 'VALIDEE' ? 'selected' : '' ?>>
-                Validée
+            <option value="EN_ATTENTE" <?= ($statut ?? '') === 'EN_ATTENTE' ? 'selected' : '' ?>>
+                En attente de règlement
             </option>
             <option value="PAYEE" <?= ($statut ?? '') === 'PAYEE' ? 'selected' : '' ?>>
                 Payée
+            </option>
+            <option value="ANNULEE" <?= ($statut ?? '') === 'ANNULEE' ? 'selected' : '' ?>>
+                Annulée
             </option>
         </select>
 
@@ -94,11 +97,19 @@
                             </td>
 
                             <td>
-                                <?= number_format((float) $facture['montant_ttc_fournisseur'], 2, ',', ' ') ?> €
+                                <?= Montant::formaterDecimal($facture['montant_ttc_fournisseur']) ?> €
                             </td>
 
                             <td>
-                                <span class="badge-<?= strtolower(htmlspecialchars($facture['statut_fournisseur'])) ?>">
+                                <?php
+                                $classeStatut = match ($facture['statut_fournisseur']) {
+                                    'EN_ATTENTE' => 'badge-validee',
+                                    'PAYEE' => 'badge-payee',
+                                    'ANNULEE' => 'badge-annulee',
+                                    default => 'badge-brouillon',
+                                };
+                                ?>
+                                <span class="<?= $classeStatut ?>">
                                     <?= htmlspecialchars($facture['statut_fournisseur']) ?>
                                 </span>
                             </td>

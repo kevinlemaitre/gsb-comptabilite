@@ -102,10 +102,18 @@ class PaiementFournisseurControlleur
             return "La date du paiement est invalide.";
         }
 
+        try {
+            $montantCentimes = Montant::versCentimes(
+                (string) $donnees['montant'],
+                false
+            );
+        } catch (InvalidArgumentException $exception) {
+            return "Le montant doit comporter au maximum deux décimales.";
+        }
+
         if (
-            !is_numeric($donnees['montant'])
-            || (float) $donnees['montant'] <= 0
-            || (float) $donnees['montant'] > 99999999.99
+            $montantCentimes <= 0
+            || $montantCentimes > Montant::MONTANT_MAX_CENTIMES
         ) {
             return "Le montant doit être supérieur à zéro et valide.";
         }

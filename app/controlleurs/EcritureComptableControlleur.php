@@ -5,10 +5,12 @@ require_once __DIR__ . '/../modeles/EcritureComptable.php';
 
 class EcritureComptableControlleur
 {
+    private PDO $pdo;
     private EcritureComptable $modele;
 
     public function __construct(PDO $pdo)
     {
+        $this->pdo = $pdo;
         $this->modele = new EcritureComptable($pdo);
     }
 
@@ -136,6 +138,56 @@ public function valider(): void
     ];
 
     $this->rediriger('ecritures');
+}
+
+public function contrepasser(): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        $this->rediriger('ecritures');
+    }
+
+    if (
+        empty($_POST['csrf_token'])
+        || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])
+    ) {
+        $_SESSION['message_flash'] = [
+            'type' => 'erreur',
+            'texte' => 'Requête invalide. Veuillez réessayer.'
+        ];
+        $this->rediriger('ecritures');
+    }
+
+    $id = filter_input(INPUT_POST, 'id_ecriture', FILTER_VALIDATE_INT);
+    $date = $_POST['date_contrepassation'] ?? '';
+
+    if (!$id || $id <= 0 || !is_string($date)) {
+        $this->rediriger('ecritures');
+    }
+
+    try {
+        $idContrepassation = $this->modele->contrepasser(
+            (int) $id,
+            (int) ($_SESSION['utilisateur']['id_utilisateur'] ?? 0),
+            trim($date)
+        );
+
+        $_SESSION['message_flash'] = [
+            'type' => 'succes',
+            'texte' => 'La contrepassation a été créée en brouillon. Validez-la pour enregistrer la correction.'
+        ];
+        header(
+            'Location: index.php?page=details_ecriture&id='
+            . $idContrepassation
+        );
+        exit;
+    } catch (DomainException | InvalidArgumentException $exception) {
+        $_SESSION['message_flash'] = [
+            'type' => 'erreur',
+            'texte' => $exception->getMessage()
+        ];
+        header('Location: index.php?page=details_ecriture&id=' . (int) $id);
+        exit;
+    }
 }
 
 }

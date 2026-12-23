@@ -91,11 +91,15 @@ $totalCredit = 0;
             <?php foreach ($mouvements as $mouvement): ?>
 
                 <?php
-                $debit = (float) $mouvement['montant_debit'];
-                $credit = (float) $mouvement['montant_credit'];
+                $debit = Montant::versCentimes(
+                    (string) $mouvement['montant_debit']
+                );
+                $credit = Montant::versCentimes(
+                    (string) $mouvement['montant_credit']
+                );
 
-                $totalDebit += $debit;
-                $totalCredit += $credit;
+                $totalDebit = Montant::ajouterCentimes($totalDebit, $debit);
+                $totalCredit = Montant::ajouterCentimes($totalCredit, $credit);
                 ?>
 
                 <tr>
@@ -126,11 +130,11 @@ $totalCredit = 0;
                     </td>
 
                     <td class="montant">
-                        <?= number_format($debit, 2, ',', ' ') ?>
+                        <?= Montant::formaterCentimesSansDevise($debit) ?>
                     </td>
 
                     <td class="montant">
-                        <?= number_format($credit, 2, ',', ' ') ?>
+                        <?= Montant::formaterCentimesSansDevise($credit) ?>
                     </td>
                 </tr>
 
@@ -142,11 +146,11 @@ $totalCredit = 0;
                 <td colspan="6">TOTAUX</td>
 
                 <td class="montant">
-                    <?= number_format($totalDebit, 2, ',', ' ') ?> €
+                    <?= Montant::formaterCentimesSansDevise($totalDebit) ?> €
                 </td>
 
                 <td class="montant">
-                    <?= number_format($totalCredit, 2, ',', ' ') ?> €
+                    <?= Montant::formaterCentimesSansDevise($totalCredit) ?> €
                 </td>
             </tr>
         </tfoot>

@@ -88,6 +88,24 @@ class CompteComptable
      */
     public function modifier(int $id, array $donnees): bool
     {
+        $verrou = $this->pdo->prepare("
+            SELECT id_compte
+            FROM COMPTE_COMPTABLE
+            WHERE id_compte = :id
+            FOR UPDATE
+        ");
+        $verrou->execute(['id' => $id]);
+
+        if ($verrou->fetchColumn() === false) {
+            return false;
+        }
+
+        if ($this->estUtiliseDansEcritures($id)) {
+            throw new DomainException(
+                'Ce compte est utilisé dans une écriture et ne peut plus être modifié.'
+            );
+        }
+
         $sql = "UPDATE COMPTE_COMPTABLE SET
                     numero_compte = :numero_compte,
                     libelle_compte = :libelle_compte,
@@ -100,6 +118,18 @@ class CompteComptable
         $requete = $this->pdo->prepare($sql);
 
         return $requete->execute($donnees);
+    }
+
+    public function estUtiliseDansEcritures(int $id): bool
+    {
+        $requete = $this->pdo->prepare("
+            SELECT COUNT(*)
+            FROM LIGNE_ECRITURE
+            WHERE id_compte = :id
+        ");
+        $requete->execute(['id' => $id]);
+
+        return (int) $requete->fetchColumn() > 0;
     }
 
     /**

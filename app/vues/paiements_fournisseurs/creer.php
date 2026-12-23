@@ -37,7 +37,7 @@
                     -
                     <?= htmlspecialchars($facture['raison_sociale']) ?>
                     (Reste dû :
-                    <?= number_format((float) $facture['reste_du'], 2, ',', ' ') ?> €)
+                    <?= Montant::formaterDecimal($facture['reste_du']) ?> €)
                 </option>
             <?php endforeach; ?>
         </select>

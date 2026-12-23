@@ -77,12 +77,19 @@
                     <?php foreach ($mouvements as $mouvement): ?>
 
                         <?php
-                        $debit = (float) $mouvement['montant_debit'];
-                        $credit = (float) $mouvement['montant_credit'];
+                        $debit = Montant::versCentimes(
+                            (string) $mouvement['montant_debit']
+                        );
+                        $credit = Montant::versCentimes(
+                            (string) $mouvement['montant_credit']
+                        );
 
-                        $totalDebit += $debit;
-                        $totalCredit += $credit;
-                        $solde += $debit - $credit;
+                        $totalDebit = Montant::ajouterCentimes($totalDebit, $debit);
+                        $totalCredit = Montant::ajouterCentimes($totalCredit, $credit);
+                        $solde = Montant::ajouterCentimesSignes(
+                            $solde,
+                            $debit - $credit
+                        );
                         ?>
 
                         <tr>
@@ -103,15 +110,15 @@
                             </td>
 
                             <td class="montant">
-                                <?= number_format($debit, 2, ',', ' ') ?>
+                                <?= Montant::formaterCentimesSansDevise($debit) ?>
                             </td>
 
                             <td class="montant">
-                                <?= number_format($credit, 2, ',', ' ') ?>
+                                <?= Montant::formaterCentimesSansDevise($credit) ?>
                             </td>
 
                             <td class="montant">
-                                <?= number_format(abs($solde), 2, ',', ' ') ?>
+                                <?= Montant::formaterCentimesSansDevise(abs($solde)) ?>
                                 <?= $solde > 0 ? 'D' : ($solde < 0 ? 'C' : '') ?>
                             </td>
                         </tr>
@@ -120,10 +127,10 @@
 
                     <tr>
                         <th colspan="4">Totaux</th>
-                        <th><?= number_format($totalDebit, 2, ',', ' ') ?></th>
-                        <th><?= number_format($totalCredit, 2, ',', ' ') ?></th>
+                        <th><?= Montant::formaterCentimesSansDevise($totalDebit) ?></th>
+                        <th><?= Montant::formaterCentimesSansDevise($totalCredit) ?></th>
                         <th>
-                            <?= number_format(abs($solde), 2, ',', ' ') ?>
+                            <?= Montant::formaterCentimesSansDevise(abs($solde)) ?>
                             <?= $solde > 0 ? 'D' : ($solde < 0 ? 'C' : '') ?>
                         </th>
                     </tr>

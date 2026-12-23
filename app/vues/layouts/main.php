@@ -17,24 +17,40 @@
     </header>
 
     <nav>
+<?php if (isset($_SESSION['utilisateur'])): ?>
+    <?php $roleUtilisateur = $_SESSION['utilisateur']['role'] ?? ''; ?>
+
     <a href="index.php?page=accueil">Accueil</a>
     <a href="index.php?page=clients">Clients</a>
     <a href="index.php?page=fournisseurs">Fournisseurs</a>
-    <a href="index.php?page=comptes">Comptes comptables</a>
-    <a href="index.php?page=journaux">Journaux comptables</a>
-    <a href="index.php?page=exercices">Exercices comptables</a>
-    <a href="index.php?page=factures_clients">Factures clients</a>
-    <a href="index.php?page=factures_fournisseurs">Factures fournisseurs</a>
-    <a href="index.php?page=paiements_clients">Paiements clients</a>
-    <a href="index.php?page=paiements_fournisseurs"> Paiements fournisseurs</a>
-    <a href="index.php?page=ecritures">Écritures comptables</a>
-    <a href="index.php?page=journal_comptable">Journal comptable</a>
-    <a href="index.php?page=grand_livre">Grand livre</a>
-    <a href="index.php?page=balance">Balance générale</a>
-    <a href="index.php?page=tableau_bord">Tableau de bord</a>
-    <a href="index.php?page=audit">Historique des actions</a>
 
-<?php if (isset($_SESSION['utilisateur'])): ?>
+    <?php if ($roleUtilisateur === 'Administrateur'): ?>
+        <a href="index.php?page=comptes">Comptes comptables</a>
+    <?php endif; ?>
+
+    <?php if (in_array($roleUtilisateur, ['Administrateur', 'Responsable financier'], true)): ?>
+        <a href="index.php?page=journaux">Journaux comptables</a>
+        <a href="index.php?page=exercices">Exercices comptables</a>
+    <?php endif; ?>
+
+    <?php if (in_array($roleUtilisateur, ['Administrateur', 'Comptable'], true)): ?>
+        <a href="index.php?page=factures_clients">Factures clients</a>
+        <a href="index.php?page=factures_fournisseurs">Factures fournisseurs</a>
+    <?php endif; ?>
+
+    <?php if (in_array($roleUtilisateur, ['Administrateur', 'Comptable', 'Responsable financier'], true)): ?>
+        <a href="index.php?page=paiements_clients">Paiements clients</a>
+        <a href="index.php?page=paiements_fournisseurs">Paiements fournisseurs</a>
+        <a href="index.php?page=ecritures">Écritures comptables</a>
+        <a href="index.php?page=journal_comptable">Journal comptable</a>
+        <a href="index.php?page=grand_livre">Grand livre</a>
+        <a href="index.php?page=balance">Balance générale</a>
+        <a href="index.php?page=tableau_bord">Tableau de bord</a>
+    <?php endif; ?>
+
+    <?php if ($roleUtilisateur === 'Administrateur'): ?>
+        <a href="index.php?page=audit">Historique des actions</a>
+    <?php endif; ?>
 
     <p>
         Connecté en tant que :
@@ -45,7 +61,7 @@
         (<?= htmlspecialchars($_SESSION['utilisateur']['role']) ?>)
     </p>
 
-    <?php if ($_SESSION['utilisateur']['role'] === 'Administrateur'): ?>
+    <?php if ($roleUtilisateur === 'Administrateur'): ?>
         <a href="index.php?page=utilisateurs">
             Gestion des utilisateurs
         </a>

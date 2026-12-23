@@ -103,6 +103,7 @@
                         <th>Description</th>
                         <th>Entité</th>
                         <th>Identifiant</th>
+                        <th>Anciennes / nouvelles valeurs</th>
                         <th>Adresse IP</th>
                     </tr>
                 </thead>
@@ -110,6 +111,39 @@
                 <tbody>
 
                     <?php foreach ($evenements as $evenement): ?>
+
+                        <?php
+                        $anciennesValeurs = $evenement['anciennes_valeurs'] ?? null;
+                        $nouvellesValeurs = $evenement['nouvelles_valeurs'] ?? null;
+
+                        $anciennesDecodees = $anciennesValeurs !== null
+                            ? json_decode($anciennesValeurs, true)
+                            : null;
+                        $anciennesAffichees = $anciennesValeurs === null
+                            ? null
+                            : (
+                                json_last_error() === JSON_ERROR_NONE
+                                    ? json_encode(
+                                        $anciennesDecodees,
+                                        JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE
+                                    )
+                                    : $anciennesValeurs
+                            );
+
+                        $nouvellesDecodees = $nouvellesValeurs !== null
+                            ? json_decode($nouvellesValeurs, true)
+                            : null;
+                        $nouvellesAffichees = $nouvellesValeurs === null
+                            ? null
+                            : (
+                                json_last_error() === JSON_ERROR_NONE
+                                    ? json_encode(
+                                        $nouvellesDecodees,
+                                        JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE
+                                    )
+                                    : $nouvellesValeurs
+                            );
+                        ?>
 
                         <tr>
                             <td>
@@ -122,17 +156,16 @@
                             </td>
 
                             <td>
-                                <?php if ($evenement['id_utilisateur'] !== null): ?>
-                                    <?= htmlspecialchars(
-                                        trim(
-                                            ($evenement['prenom_utilisateur'] ?? '') .
-                                            ' ' .
-                                            ($evenement['nom_utilisateur'] ?? '')
-                                        )
-                                    ) ?>
-                                <?php else: ?>
-                                    Utilisateur inconnu ou supprimé
-                                <?php endif; ?>
+                                <?php
+                                $nomUtilisateur = trim(
+                                    ($evenement['prenom_utilisateur'] ?? '') .
+                                    ' ' .
+                                    ($evenement['nom_utilisateur'] ?? '')
+                                );
+                                ?>
+                                <?= $nomUtilisateur !== ''
+                                    ? htmlspecialchars($nomUtilisateur)
+                                    : 'Utilisateur inconnu ou supprimé' ?>
                             </td>
 
                             <td>
@@ -153,6 +186,20 @@
                                 <?= htmlspecialchars(
                                     (string) ($evenement['id_entite'] ?? '-')
                                 ) ?>
+                            </td>
+
+                            <td>
+                                <?php if ($anciennesAffichees === null && $nouvellesAffichees === null): ?>
+                                    -
+                                <?php else: ?>
+                                    <details>
+                                        <summary>Afficher les valeurs</summary>
+                                        <strong>Anciennes valeurs</strong>
+                                        <pre><?= htmlspecialchars($anciennesAffichees ?? '-') ?></pre>
+                                        <strong>Nouvelles valeurs</strong>
+                                        <pre><?= htmlspecialchars($nouvellesAffichees ?? '-') ?></pre>
+                                    </details>
+                                <?php endif; ?>
                             </td>
 
                             <td>

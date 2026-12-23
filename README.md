@@ -9,8 +9,9 @@ française et du Plan comptable général (PCG).
 des tiers, factures, paiements et écritures comptables sont déjà
 développés.
 Le journal comptable (consultation), le grand livre, la
-balance, le tableau de bord, les exports PDF et l'audit restent à
-réaliser ou à finaliser.
+balance, le tableau de bord, les exports PDF et l'audit sont disponibles,
+avec des améliorations de sécurité et des tests fonctionnels restant à
+effectuer.
 
 Objectifs :
 - Gérer les clients et les fournisseurs.
@@ -39,6 +40,8 @@ Gestion des utilisateurs et authentification :
 - Gestion des rôles : Administrateur, Comptable et Responsable financier.
 - Protection des formulaires avec jeton CSRF.
 - Contrôle des accès aux routes selon les rôles.
+- Conservation d'au moins un administrateur actif.
+- Invalidation des sessions lors d'une désactivation ou d'un changement de rôle ou de mot de passe.
 
 Référentiels comptables :
 - Gestion des comptes comptables : création, consultation, modification et activation/désactivation.
@@ -51,15 +54,26 @@ Facturation et règlements :
 - Génération d'une écriture comptable lors de la création d'une facture.
 - Enregistrement des paiements clients et fournisseurs.
 - Gestion des règlements partiels et calcul du reste à payer.
-- Mise à jour du statut d'une facture lorsqu'elle est entièrement réglée.
+- Calcul des montants en centimes entiers, sans calcul financier en `float`.
+- Mise à jour du statut d'une facture après validation de ses écritures et paiements.
 
 Écritures comptables :
 - Consultation des écritures et de leurs lignes.
 - Affichage des montants au débit et au crédit.
-- Contrôle du nombre minimal de lignes et de l'équilibre débit/crédit.
+- Contrôle exact d'au moins deux lignes, de l'exclusivité débit/crédit et de l'équilibre.
 - Validation des écritures brouillon.
 - Contrôles sur le journal, l'exercice, la période et les comptes utilisés.
+- Contrôle de l'unicité des numéros de pièce dans chaque journal.
+- Clôture refusée en présence d'écritures non validées ou non conformes, ou de statuts de factures incohérents.
+- Contrepassation d'une écriture validée par création d'une écriture inverse en brouillon; l'écriture d'origine reste inchangée et la contrepassation doit être validée séparément.
+- Une facture ne peut être contrepassée qu'après contrepassation de ses paiements actifs.
 - Déclencheurs SQL empêchant l'ajout, la modification ou la suppression de lignes d'une écriture validée, ainsi que la modification ou la suppression d'une écriture validée.
+
+Historique d'audit :
+- Consultation des événements par un administrateur, avec filtres par action, entité et dates.
+- Enregistrement de l'utilisateur, de l'adresse IP et des valeurs avant/après pour les principales opérations.
+- Les écritures métier auditées sont annulées si leur événement d'audit ne peut pas être enregistré.
+- L'application ne propose pas de route de modification ou de suppression des événements ; cela ne protège toutefois pas contre un accès direct à la base de données.
 
 Principes comptables illustrés :
 L'application utilise notamment les comptes suivants, selon les
@@ -148,23 +162,31 @@ Le projet met en œuvre plusieurs mécanismes de sécurité applicative :
 requêtes préparées via PDO, jetons CSRF, contrôle des rôles et
 protections SQL sur les écritures validées.
 
+Les autorisations sont contrôlées côté serveur pour chaque route et les
+requêtes POST sont protégées par le jeton CSRF. Les comptes déjà référencés
+par des lignes comptables ne peuvent plus être modifiés; seuls les comptes
+actifs sont sélectionnés lors de la création ou modification d'une écriture.
+La désactivation d'un utilisateur invalide sa session lors de sa prochaine
+requête.
+
+Les contrôles d'équilibre, de montants et de numéros de pièce sont exécutés
+dans les modèles applicatifs. Le script de schéma n'étant pas fourni dans ce
+dépôt, l'unicité des pièces et les règles monétaires ne sont pas accompagnées
+de contraintes SQL vérifiables ici; une migration adaptée au schéma réel est
+recommandée pour renforcer ces garanties contre les écritures directes en base.
+
+Pour renforcer l'intégrité de l'audit en production, le compte MySQL utilisé
+par l'application devrait avoir uniquement les droits SELECT et INSERT sur
+HISTORIQUE_AUDIT. Une protection contre un administrateur de base de données
+ou une compromission de ce compte nécessite aussi une copie indépendante
+append-only ou un mécanisme d'intégrité vérifiable (par exemple une chaîne
+de hachage), qui n'est pas configuré dans ce dépôt.
+
 Il s'agit d'une application pédagogique de portfolio. Elle n'est pas
 présentée comme un logiciel comptable certifié et ne doit pas être
 utilisée pour tenir la comptabilité réelle d'une entreprise sans audit,
 validation métier, contrôles réglementaires et sécurisation
 supplémentaires.
-
-Feuille de route :
-- [ ] Développer la consultation du journal comptable.
-- [ ] Développer le grand livre par compte et par période.
-- [ ] Développer la balance comptable.
-- [ ] Créer le tableau de bord financier.
-- [ ] Ajouter les exports PDF.
-- [ ] Développer l'historique et les fonctions d'audit.
-- [ ] Renforcer les contrôles de clôture et de période comptable.
-- [ ] Effectuer une campagne complète de tests fonctionnels et de
-  sécurité.
-- [ ] Finaliser l'ergonomie et le responsive design.
 
 Auteur :
 Projet personnel de formation et de portfolio -- développement PHP /

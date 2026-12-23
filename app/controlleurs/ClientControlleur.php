@@ -2,14 +2,19 @@
 <?php
 
 require_once __DIR__ . '/../modeles/Client.php';
+require_once __DIR__ . '/../modeles/HistoriqueAudit.php';
 
 class ClientControlleur
 {
+    private PDO $pdo;
     private Client $client;
+    private HistoriqueAudit $audit;
 
     public function __construct(PDO $pdo)
     {
+        $this->pdo = $pdo;
         $this->client = new Client($pdo);
+        $this->audit = new HistoriqueAudit($pdo);
     }
 
     public function index()
@@ -113,7 +118,34 @@ public function creer()
         }
 
         if (empty($erreurs)) {
-            $this->client->ajouter($donnees);
+            $this->pdo->beginTransaction();
+
+            try {
+                if (!$this->client->ajouter($donnees)) {
+                    throw new RuntimeException('La création du client a échoué.');
+                }
+
+                $idClient = (int) $this->pdo->lastInsertId();
+
+                if (!$this->audit->enregistrer(
+                    'CREATION',
+                    'Création du client',
+                    'CLIENT',
+                    $idClient,
+                    null,
+                    $donnees
+                )) {
+                    throw new RuntimeException('La trace d’audit du client n’a pas pu être enregistrée.');
+                }
+
+                $this->pdo->commit();
+            } catch (Throwable $e) {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+
+                throw $e;
+            }
 
             // Message temporaire de confirmation
             $_SESSION['message_succes'] = 'Le client a été ajouté avec succès !';
@@ -208,7 +240,32 @@ public function modifier()
 
         // Mise à jour du client
         if (empty($erreurs)) {
-            $this->client->modifier($id, $donnees);
+            $this->pdo->beginTransaction();
+
+            try {
+                if (!$this->client->modifier($id, $donnees)) {
+                    throw new RuntimeException('La modification du client a échoué.');
+                }
+
+                if (!$this->audit->enregistrer(
+                    'MODIFICATION',
+                    'Modification du client',
+                    'CLIENT',
+                    $id,
+                    $client,
+                    $donnees
+                )) {
+                    throw new RuntimeException('La trace d’audit du client n’a pas pu être enregistrée.');
+                }
+
+                $this->pdo->commit();
+            } catch (Throwable $e) {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+
+                throw $e;
+            }
 
             $_SESSION['message_succes'] = 'Le client a été modifié avec succès !';
 
@@ -270,12 +327,43 @@ private function changerStatutClient(bool $actif)
         exit;
     }
 
-    // Changer le statut
+    $ancienStatut = (bool) $client['actif_client'];
+    $nouveauStatut = $actif;
+
+    $this->pdo->beginTransaction();
+
+    try {
+        $modificationReussie = $actif
+            ? $this->client->activer($id)
+            : $this->client->desactiver($id);
+
+        if (!$modificationReussie) {
+            throw new RuntimeException('Le changement de statut du client a échoué.');
+        }
+
+        if (!$this->audit->enregistrer(
+            'CHANGEMENT_STATUT',
+            'Changement du statut du client',
+            'CLIENT',
+            $id,
+            ['actif_client' => $ancienStatut],
+            ['actif_client' => $nouveauStatut]
+        )) {
+            throw new RuntimeException('La trace d’audit du client n’a pas pu être enregistrée.');
+        }
+
+        $this->pdo->commit();
+    } catch (Throwable $e) {
+        if ($this->pdo->inTransaction()) {
+            $this->pdo->rollBack();
+        }
+
+        throw $e;
+    }
+
     if ($actif) {
-        $this->client->activer($id);
         $_SESSION['message_succes'] = 'Le client a été réactivé.';
     } else {
-        $this->client->desactiver($id);
         $_SESSION['message_succes'] = 'Le client a été désactivé.';
     }
 

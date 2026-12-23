@@ -70,7 +70,7 @@ class HistoriqueAudit
             )
         ");
 
-        return $requete->execute([
+        $enregistrementReussi = $requete->execute([
             'type_action' => strtoupper($typeAction),
             'description_action' => $description,
             'entite' => $entite,
@@ -80,6 +80,14 @@ class HistoriqueAudit
             'adresse_ip' => $_SERVER['REMOTE_ADDR'] ?? null,
             'id_utilisateur' => $idUtilisateur
         ]);
+
+        if (!$enregistrementReussi) {
+            throw new RuntimeException(
+                "L’événement d’audit n’a pas pu être enregistré."
+            );
+        }
+
+        return true;
     }
 
     /**
@@ -117,9 +125,17 @@ class HistoriqueAudit
         }
 
         if (!empty($filtres['date_fin'])) {
-            $sql .= " AND a.date_action <= :date_fin";
-            $parametres['date_fin'] =
-                $filtres['date_fin'] . ' 23:59:59';
+            $dateFinExclusive = DateTime::createFromFormat(
+                '!Y-m-d',
+                $filtres['date_fin']
+            );
+
+            if ($dateFinExclusive !== false) {
+                $dateFinExclusive->modify('+1 day');
+                $sql .= " AND a.date_action < :date_fin";
+                $parametres['date_fin'] =
+                    $dateFinExclusive->format('Y-m-d 00:00:00');
+            }
         }
 
         $sql .= " ORDER BY a.date_action DESC, a.id_audit DESC";

@@ -34,7 +34,8 @@ $e = fn($valeur) => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
         <th>Statut</th>
         <?php
         $classeStatutClient = match ($facture['statut_client']) {
-            'VALIDEE' => 'badge-validee',
+            'EN_ATTENTE' => 'badge-validee',
+            'PAYEE' => 'badge-payee',
             'ANNULEE' => 'badge-annulee',
             default => 'badge-brouillon',
         };
@@ -48,15 +49,15 @@ $e = fn($valeur) => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
 <table>
     <tr>
         <th>Montant HT</th>
-        <td><?= number_format((float) $facture['montant_ht_client'], 2, ',', ' ') ?> €</td>
+        <td><?= Montant::formaterDecimal($facture['montant_ht_client']) ?> €</td>
     </tr>
     <tr>
         <th>TVA</th>
-        <td><?= number_format((float) $facture['montant_tva_client'], 2, ',', ' ') ?> €</td>
+        <td><?= Montant::formaterDecimal($facture['montant_tva_client']) ?> €</td>
     </tr>
     <tr>
         <th>Montant TTC</th>
-        <td><strong><?= number_format((float) $facture['montant_ttc_client'], 2, ',', ' ') ?> €</strong></td>
+        <td><strong><?= Montant::formaterDecimal($facture['montant_ttc_client']) ?> €</strong></td>
     </tr>
 </table>
 
@@ -87,8 +88,8 @@ $e = fn($valeur) => htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
             <tr>
                 <td><?= $e($ligne['numero_compte']) ?></td>
                 <td><?= $e($ligne['libelle_ligne']) ?></td>
-                <td><?= number_format((float) $ligne['montant_debit'], 2, ',', ' ') ?> €</td>
-                <td><?= number_format((float) $ligne['montant_credit'], 2, ',', ' ') ?> €</td>
+                <td><?= Montant::formaterDecimal($ligne['montant_debit']) ?> €</td>
+                <td><?= Montant::formaterDecimal($ligne['montant_credit']) ?> €</td>
             </tr>
         <?php endforeach; ?>
     </tbody>

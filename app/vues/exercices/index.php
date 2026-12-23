@@ -8,9 +8,11 @@
     <?php unset($_SESSION['message']); ?>
 <?php endif; ?>
 
-<a href="index.php?page=creer_exercice" class="btn btn-primary">
-    Nouvel exercice
-</a>
+<?php if (($_SESSION['utilisateur']['role'] ?? '') === 'Administrateur'): ?>
+    <a href="index.php?page=creer_exercice" class="btn btn-primary">
+        Nouvel exercice
+    </a>
+<?php endif; ?>
 
 <form method="GET" action="index.php">
     <input type="hidden" name="page" value="exercices">
@@ -78,7 +80,9 @@
                     </td>
 
                     <td>
-                        <?php if ($exercice['statut_exercice'] !== 'CLOTURE'): ?>
+                        <?php if (($_SESSION['utilisateur']['role'] ?? '') !== 'Administrateur'): ?>
+                            Consultation seule
+                        <?php elseif ($exercice['statut_exercice'] !== 'CLOTURE'): ?>
 
                             <a
                                 href="index.php?page=modifier_exercice&id=<?= (int) $exercice['id_exercice'] ?>"

@@ -90,11 +90,11 @@
                                 </td>
 
                                 <td>
-                                    <?= number_format((float) $ligne['montant_debit'], 2, ',', ' ') ?> €
+                                    <?= Montant::formaterDecimal($ligne['montant_debit']) ?> €
                                 </td>
 
                                 <td>
-                                    <?= number_format((float) $ligne['montant_credit'], 2, ',', ' ') ?> €
+                                    <?= Montant::formaterDecimal($ligne['montant_credit']) ?> €
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -105,11 +105,11 @@
                             <th colspan="3">Totaux</th>
 
                             <th>
-                                <?= number_format((float) $totaux['total_debit'], 2, ',', ' ') ?> €
+                                <?= Montant::formaterDecimal($totaux['total_debit']) ?> €
                             </th>
 
                             <th>
-                                <?= number_format((float) $totaux['total_credit'], 2, ',', ' ') ?> €
+                                <?= Montant::formaterDecimal($totaux['total_credit']) ?> €
                             </th>
                         </tr>
                     </tfoot>
@@ -160,6 +160,44 @@
 
     </form>
 
+<?php endif; ?>
+
+<?php
+$estContrepassation = preg_match(
+    '/^CONTREPASSATION ECRITURE #[1-9][0-9]*$/D',
+    (string) $ecriture['libelle_ecriture']
+) === 1;
+?>
+
+<?php if (
+    $ecriture['statut_ecriture'] === 'VALIDE'
+    && !$estContrepassation
+    && in_array($_SESSION['utilisateur']['role'] ?? '', ['Administrateur', 'Comptable'], true)
+): ?>
+    <form method="POST" action="index.php?page=contrepasser_ecriture"
+          onsubmit="return confirm('Créer une écriture inverse en brouillon ? L’écriture validée d’origine restera inchangée.');">
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>"
+        >
+        <input
+            type="hidden"
+            name="id_ecriture"
+            value="<?= (int) $ecriture['id_ecriture'] ?>"
+        >
+        <label for="date_contrepassation">Date de contrepassation</label>
+        <input
+            id="date_contrepassation"
+            type="date"
+            name="date_contrepassation"
+            value="<?= htmlspecialchars(date('Y-m-d')) ?>"
+            required
+        >
+        <button type="submit" class="btn btn-warning">
+            Créer une contrepassation
+        </button>
+    </form>
 <?php endif; ?>
 
 </div>

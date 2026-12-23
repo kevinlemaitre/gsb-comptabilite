@@ -7,7 +7,7 @@ function e($valeur): string
 
 function euros($montant): string
 {
-    return number_format((float) $montant, 2, ',', ' ') . ' €';
+    return Montant::formaterDecimal((string) $montant) . ' €';
 }
 ?>
 

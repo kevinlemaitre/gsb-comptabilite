@@ -2,10 +2,13 @@
 <?php
 
 require_once __DIR__ . '/../modeles/Utilisateur.php';
+require_once __DIR__ . '/../modeles/HistoriqueAudit.php';
 
 class UtilisateurControlleur
 {
+    private PDO $pdo;
     private Utilisateur $utilisateur;
+    private HistoriqueAudit $audit;
 
     private const ROLES = [
         'Administrateur',
@@ -15,7 +18,9 @@ class UtilisateurControlleur
 
     public function __construct(PDO $pdo)
     {
+        $this->pdo = $pdo;
         $this->utilisateur = new Utilisateur($pdo);
+        $this->audit = new HistoriqueAudit($pdo);
     }
 
     private function verifierCSRF(): void
@@ -228,25 +233,98 @@ class UtilisateurControlleur
             }
 
             if (empty($erreurs)) {
-                $this->utilisateur->modifier($id, $donnees);
+                $this->pdo->beginTransaction();
 
-                if ($nouveauMotDePasse !== '') {
-                    $hash = password_hash(
-                        $nouveauMotDePasse,
-                        PASSWORD_DEFAULT
-                    );
+                try {
+                    if (
+                        $utilisateur['role'] === 'Administrateur'
+                        && (bool) $utilisateur['actif_utilisateur']
+                        && $donnees['role'] !== 'Administrateur'
+                        && $this->utilisateur->verrouillerAdministrateursActifs() <= 1
+                    ) {
+                        $erreurs[] = 'Impossible de retirer le rôle au dernier administrateur actif.';
+                    }
 
-                    $this->utilisateur->changerMotDePasse($id, $hash);
+                    if (empty($erreurs)) {
+                        if (!$this->utilisateur->modifier($id, $donnees)) {
+                            throw new RuntimeException('La modification de l’utilisateur a échoué.');
+                        }
+
+                        if ($nouveauMotDePasse !== '') {
+                            $hash = password_hash(
+                                $nouveauMotDePasse,
+                                PASSWORD_DEFAULT
+                            );
+
+                            if (!$this->utilisateur->changerMotDePasse($id, $hash)) {
+                                throw new RuntimeException('Le changement du mot de passe a échoué.');
+                            }
+                        }
+
+                        if (
+                            $donnees['role'] !== $utilisateur['role']
+                            || $nouveauMotDePasse !== ''
+                        ) {
+                            if (!$this->audit->enregistrer(
+                                'MODIFICATION',
+                                'Modification du rôle ou du mot de passe utilisateur',
+                                'UTILISATEUR',
+                                $id,
+                                [
+                                    'role' => $utilisateur['role'],
+                                    'mot_de_passe_modifie' => false
+                                ],
+                                [
+                                    'role' => $donnees['role'],
+                                    'mot_de_passe_modifie' => $nouveauMotDePasse !== ''
+                                ]
+                            )) {
+                                throw new RuntimeException(
+                                    'La trace de sécurité de l’utilisateur n’a pas pu être enregistrée.'
+                                );
+                            }
+                        }
+
+                        $this->pdo->commit();
+                    } else {
+                        $this->pdo->rollBack();
+                    }
+                } catch (Throwable $e) {
+                    if ($this->pdo->inTransaction()) {
+                        $this->pdo->rollBack();
+                    }
+
+                    throw $e;
                 }
 
-                $_SESSION['message'] = [
-                    'type' => 'success',
-                    'texte' => 'Utilisateur modifié avec succès.'
-                ];
+                if (empty($erreurs)) {
+                    $sessionUtilisateurId = (int) (
+                        $_SESSION['utilisateur']['id_utilisateur'] ?? 0
+                    );
+                    $identifiantsModifies = $id === $sessionUtilisateurId
+                        && (
+                            $donnees['role'] !== $utilisateur['role']
+                            || $nouveauMotDePasse !== ''
+                        );
 
-                $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+                    if ($identifiantsModifies) {
+                        $_SESSION = [];
+                        session_regenerate_id(true);
+                        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 
-                $this->rediriger();
+                        header('Location: index.php?page=connexion');
+                        exit;
+                    }
+
+                    $_SESSION['message'] = [
+                        'type' => 'success',
+                        'texte' => 'Utilisateur modifié avec succès.'
+                    ];
+
+                    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+
+                    $this->rediriger();
+                }
             }
         }
 
@@ -292,7 +370,49 @@ class UtilisateurControlleur
 
         $nouvelEtat = !(bool) $utilisateur['actif_utilisateur'];
 
-        $this->utilisateur->changerStatut($id, $nouvelEtat);
+        $this->pdo->beginTransaction();
+
+        try {
+            if (
+                !$nouvelEtat
+                && $utilisateur['role'] === 'Administrateur'
+                && $this->utilisateur->verrouillerAdministrateursActifs() <= 1
+            ) {
+                $this->pdo->rollBack();
+
+                $_SESSION['message'] = [
+                    'type' => 'error',
+                    'texte' => 'Impossible de désactiver le dernier administrateur actif.'
+                ];
+
+                $this->rediriger();
+            }
+
+            if (!$this->utilisateur->changerStatut($id, $nouvelEtat)) {
+                throw new RuntimeException('Le changement de statut a échoué.');
+            }
+
+            if (!$this->audit->enregistrer(
+                'CHANGEMENT_STATUT',
+                'Changement du statut utilisateur',
+                'UTILISATEUR',
+                $id,
+                ['actif_utilisateur' => (bool) $utilisateur['actif_utilisateur']],
+                ['actif_utilisateur' => $nouvelEtat]
+            )) {
+                throw new RuntimeException(
+                    'La trace de sécurité de l’utilisateur n’a pas pu être enregistrée.'
+                );
+            }
+
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $e;
+        }
 
         $_SESSION['message'] = [
             'type' => 'success',

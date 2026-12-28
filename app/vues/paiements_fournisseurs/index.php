@@ -4,7 +4,7 @@
         <h1>Paiements fournisseurs</h1>
         <p>Consultez les factures fournisseurs restant à régler et enregistrez leurs paiements.</p>
     </div>
-    <a href="index.php?page=creer_paiement_fournisseur" class="btn">+ Créer un paiement fournisseur</a>
+    <a href="index.php?page=creer_paiement_fournisseur" class="btn">Nouveau paiement</a>
 </div>
 
 <?php if (empty($factures)): ?>

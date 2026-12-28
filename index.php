@@ -1,1 +1,0 @@
-<img src="gsb_compta.png" alt="GSB Comptabilité" />

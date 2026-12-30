@@ -46,7 +46,7 @@ class ReglesComptables
     ): bool {
         $sql = "
             SELECT COUNT(*)
-            FROM ECRITURE_COMPTABLE
+            FROM ecriture_comptable
             WHERE id_journal = :journal
               AND numero_piece = :numero
         ";
@@ -74,7 +74,7 @@ class ReglesComptables
         self::validerLignes($lignes);
 
         $requete = $pdo->prepare("
-            DELETE FROM LIGNE_ECRITURE
+            DELETE FROM ligne_ecriture
             WHERE id_ecriture = :ecriture
               AND ordre_ligne > :nombre_lignes
         ");
@@ -84,7 +84,7 @@ class ReglesComptables
         ]);
 
         $requete = $pdo->prepare("
-            UPDATE LIGNE_ECRITURE
+            UPDATE ligne_ecriture
             SET libelle_ligne = :libelle,
                 montant_debit = :debit,
                 montant_credit = :credit,
@@ -94,12 +94,12 @@ class ReglesComptables
         ");
         $verification = $pdo->prepare("
             SELECT id_ligne
-            FROM LIGNE_ECRITURE
+            FROM ligne_ecriture
             WHERE id_ecriture = :ecriture
               AND ordre_ligne = :ordre
         ");
         $insertion = $pdo->prepare("
-            INSERT INTO LIGNE_ECRITURE (
+            INSERT INTO ligne_ecriture (
                 libelle_ligne,
                 montant_debit,
                 montant_credit,
@@ -147,7 +147,7 @@ class ReglesComptables
     ): string {
         $requete = $pdo->prepare("
             SELECT numero_piece
-            FROM ECRITURE_COMPTABLE
+            FROM ecriture_comptable
             WHERE id_journal = :journal
               AND numero_piece LIKE :prefixe
         ");

@@ -14,7 +14,7 @@ class Authentification
     {
         $requete = $this->pdo->prepare(
             "SELECT *
-             FROM UTILISATEUR
+             FROM utilisateur
              WHERE email_utilisateur = :email
              LIMIT 1"
         );
@@ -45,7 +45,7 @@ class Authentification
             );
 
             $miseAJour = $this->pdo->prepare(
-                "UPDATE UTILISATEUR
+                "UPDATE utilisateur
                  SET mot_de_passe = :mot_de_passe
                  WHERE id_utilisateur = :id"
             );
@@ -96,7 +96,7 @@ class Authentification
                 u.actif_utilisateur,
                 COALESCE((
                     SELECT MAX(a.id_audit)
-                    FROM HISTORIQUE_AUDIT a
+                    FROM historique_audit a
                     WHERE a.entite_concernee = 'UTILISATEUR'
                       AND a.id_entite = u.id_utilisateur
                       AND a.type_action IN (
@@ -104,7 +104,7 @@ class Authentification
                           'CHANGEMENT_STATUT'
                       )
                 ), 0) AS version_audit
-            FROM UTILISATEUR u
+            FROM utilisateur u
             WHERE u.id_utilisateur = :id
             LIMIT 1
         ");
@@ -129,7 +129,7 @@ class Authentification
     {
         $requete = $this->pdo->prepare("
             SELECT COALESCE(MAX(id_audit), 0)
-            FROM HISTORIQUE_AUDIT
+            FROM historique_audit
             WHERE entite_concernee = 'UTILISATEUR'
               AND id_entite = :id
               AND type_action IN (

@@ -31,21 +31,21 @@ class PaiementFournisseur
                 f.montant_ttc_fournisseur -
                     COALESCE(p.total_paye, 0)
                     AS reste_du
-            FROM FACTURE_FOURNISSEUR f
-            INNER JOIN FOURNISSEUR fr
+            FROM facture_fournisseur f
+            INNER JOIN fournisseur fr
                 ON fr.id_fournisseur = f.id_fournisseur
-            INNER JOIN ECRITURE_COMPTABLE e
+            INNER JOIN ecriture_comptable e
                 ON e.id_ecriture = f.id_ecriture
             LEFT JOIN (
                 SELECT
                     p.id_facture_fournisseur,
                     SUM(p.montant_paiement_fournisseur) AS total_paye
-                FROM PAIEMENT_FOURNISSEUR p
-                INNER JOIN ECRITURE_COMPTABLE pe
+                FROM paiement_fournisseur p
+                INNER JOIN ecriture_comptable pe
                     ON pe.id_ecriture = p.id_ecriture
                 WHERE NOT EXISTS (
                     SELECT 1
-                    FROM ECRITURE_COMPTABLE r
+                    FROM ecriture_comptable r
                     WHERE r.libelle_ecriture =
                         CONCAT('CONTREPASSATION ECRITURE #', pe.id_ecriture)
                       AND r.statut_ecriture = 'VALIDE'
@@ -72,8 +72,8 @@ class PaiementFournisseur
                 p.*,
                 e.numero_piece,
                 e.statut_ecriture
-            FROM PAIEMENT_FOURNISSEUR p
-            INNER JOIN ECRITURE_COMPTABLE e
+            FROM paiement_fournisseur p
+            INNER JOIN ecriture_comptable e
                 ON e.id_ecriture = p.id_ecriture
             WHERE p.id_facture_fournisseur = :id
             ORDER BY
@@ -93,7 +93,7 @@ class PaiementFournisseur
     {
         $requete = $this->pdo->prepare("
             SELECT id_exercice
-            FROM EXERCICE_COMPTABLE
+            FROM exercice_comptable
             WHERE statut_exercice = 'OUVERT'
               AND :date BETWEEN date_debut AND date_fin
             LIMIT 1
@@ -113,7 +113,7 @@ class PaiementFournisseur
     {
         $requete = $this->pdo->prepare("
             SELECT id_compte
-            FROM COMPTE_COMPTABLE
+            FROM compte_comptable
             WHERE numero_compte = :numero
               AND actif_compte = 1
             LIMIT 1
@@ -165,7 +165,7 @@ class PaiementFournisseur
         }
 
         $requete = $this->pdo->prepare("
-            INSERT INTO ECRITURE_COMPTABLE (
+            INSERT INTO ecriture_comptable (
                 numero_piece,
                 date_ecriture,
                 libelle_ecriture,
@@ -213,7 +213,7 @@ class PaiementFournisseur
         ReglesComptables::validerLignes($lignes);
 
         $requeteLigne = $this->pdo->prepare("
-            INSERT INTO LIGNE_ECRITURE (
+            INSERT INTO ligne_ecriture (
                 libelle_ligne,
                 montant_debit,
                 montant_credit,
@@ -313,8 +313,8 @@ class PaiementFournisseur
                 SELECT
                     f.*,
                     e.statut_ecriture
-                FROM FACTURE_FOURNISSEUR f
-                INNER JOIN ECRITURE_COMPTABLE e
+                FROM facture_fournisseur f
+                INNER JOIN ecriture_comptable e
                     ON e.id_ecriture = f.id_ecriture
                 WHERE f.id_facture_fournisseur = :id
                 FOR UPDATE
@@ -349,15 +349,15 @@ class PaiementFournisseur
 
             $requete = $this->pdo->prepare("
                 SELECT COUNT(*)
-                FROM ECRITURE_COMPTABLE r
+                FROM ecriture_comptable r
                 WHERE r.statut_ecriture = 'BROUILLON'
                   AND (
                       r.libelle_ecriture =
                           CONCAT(:prefixe_facture, :id_ecriture)
                       OR r.libelle_ecriture IN (
                           SELECT CONCAT(:prefixe_paiement, pe.id_ecriture)
-                          FROM PAIEMENT_FOURNISSEUR p
-                          INNER JOIN ECRITURE_COMPTABLE pe
+                          FROM paiement_fournisseur p
+                          INNER JOIN ecriture_comptable pe
                               ON pe.id_ecriture = p.id_ecriture
                           WHERE p.id_facture_fournisseur = :id_facture
                       )
@@ -381,13 +381,13 @@ class PaiementFournisseur
                 SELECT COALESCE(
                     SUM(p.montant_paiement_fournisseur), 0
                 )
-                FROM PAIEMENT_FOURNISSEUR p
-                INNER JOIN ECRITURE_COMPTABLE pe
+                FROM paiement_fournisseur p
+                INNER JOIN ecriture_comptable pe
                     ON pe.id_ecriture = p.id_ecriture
                 WHERE p.id_facture_fournisseur = :id
                   AND NOT EXISTS (
                       SELECT 1
-                      FROM ECRITURE_COMPTABLE r
+                      FROM ecriture_comptable r
                       WHERE r.libelle_ecriture =
                           CONCAT(:prefixe, pe.id_ecriture)
                         AND r.statut_ecriture = 'VALIDE'
@@ -441,7 +441,7 @@ class PaiementFournisseur
             // Recherche le journal BQ et le verrouille.
             $requete = $this->pdo->prepare("
                 SELECT id_journal
-                FROM JOURNAL_COMPTABLE
+                FROM journal_comptable
                 WHERE code_journal = 'BQ'
                   AND actif_journal = 1
                 LIMIT 1
@@ -487,7 +487,7 @@ class PaiementFournisseur
 
             // Enregistre le paiement et son lien vers l'écriture.
             $requete = $this->pdo->prepare("
-                INSERT INTO PAIEMENT_FOURNISSEUR (
+                INSERT INTO paiement_fournisseur (
                     date_paiement_fournisseur,
                     montant_paiement_fournisseur,
                     mode_paiement_fournisseur,

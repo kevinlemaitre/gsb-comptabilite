@@ -26,8 +26,8 @@ class FactureFournisseur
             SELECT
                 f.*,
                 fr.raison_sociale
-            FROM FACTURE_FOURNISSEUR f
-            INNER JOIN FOURNISSEUR fr
+            FROM facture_fournisseur f
+            INNER JOIN fournisseur fr
                 ON fr.id_fournisseur = f.id_fournisseur
             WHERE 1 = 1
         ";
@@ -83,10 +83,10 @@ class FactureFournisseur
                 e.date_ecriture,
                 e.libelle_ecriture,
                 e.statut_ecriture
-            FROM FACTURE_FOURNISSEUR f
-            INNER JOIN FOURNISSEUR fr
+            FROM facture_fournisseur f
+            INNER JOIN fournisseur fr
                 ON fr.id_fournisseur = f.id_fournisseur
-            INNER JOIN ECRITURE_COMPTABLE e
+            INNER JOIN ecriture_comptable e
                 ON e.id_ecriture = f.id_ecriture
             WHERE f.id_facture_fournisseur = :id
         ");
@@ -108,10 +108,10 @@ class FactureFournisseur
                 le.*,
                 cc.numero_compte,
                 cc.libelle_compte
-            FROM FACTURE_FOURNISSEUR f
-            INNER JOIN LIGNE_ECRITURE le
+            FROM facture_fournisseur f
+            INNER JOIN ligne_ecriture le
                 ON le.id_ecriture = f.id_ecriture
-            INNER JOIN COMPTE_COMPTABLE cc
+            INNER JOIN compte_comptable cc
                 ON cc.id_compte = le.id_compte
             WHERE f.id_facture_fournisseur = :id
             ORDER BY le.ordre_ligne
@@ -131,7 +131,7 @@ class FactureFournisseur
             SELECT
                 id_fournisseur,
                 raison_sociale
-            FROM FOURNISSEUR
+            FROM fournisseur
             WHERE actif_fournisseur = 1
             ORDER BY raison_sociale
         ");
@@ -148,7 +148,7 @@ class FactureFournisseur
     ): bool {
         $sql = "
             SELECT COUNT(*)
-            FROM FACTURE_FOURNISSEUR
+            FROM facture_fournisseur
             WHERE numero_facture_fournisseur = :numero
         ";
 
@@ -193,7 +193,7 @@ class FactureFournisseur
     {
         $requete = $this->pdo->prepare("
             SELECT id_exercice
-            FROM EXERCICE_COMPTABLE
+            FROM exercice_comptable
             WHERE statut_exercice = 'OUVERT'
               AND :date BETWEEN date_debut AND date_fin
             LIMIT 1
@@ -214,7 +214,7 @@ class FactureFournisseur
     {
         $requete = $this->pdo->prepare("
             SELECT id_compte
-            FROM COMPTE_COMPTABLE
+            FROM compte_comptable
             WHERE numero_compte = :numero
               AND actif_compte = 1
             LIMIT 1
@@ -239,7 +239,7 @@ class FactureFournisseur
     ): int {
         $requete = $this->pdo->prepare("
             SELECT id_journal
-            FROM JOURNAL_COMPTABLE
+            FROM journal_comptable
             WHERE code_journal = 'HA'
               AND actif_journal = 1
             LIMIT 1
@@ -283,7 +283,7 @@ class FactureFournisseur
         }
 
         $requete = $this->pdo->prepare("
-            INSERT INTO ECRITURE_COMPTABLE (
+            INSERT INTO ecriture_comptable (
                 numero_piece,
                 date_ecriture,
                 libelle_ecriture,
@@ -341,7 +341,7 @@ class FactureFournisseur
         ReglesComptables::validerLignes($lignes);
 
         $requeteLigne = $this->pdo->prepare("
-            INSERT INTO LIGNE_ECRITURE (
+            INSERT INTO ligne_ecriture (
                 libelle_ligne,
                 montant_debit,
                 montant_credit,
@@ -390,7 +390,7 @@ class FactureFournisseur
         try {
             $requeteFournisseur = $this->pdo->prepare("
                 SELECT id_fournisseur
-                FROM FOURNISSEUR
+                FROM fournisseur
                 WHERE id_fournisseur = :id
                   AND actif_fournisseur = 1
             ");
@@ -435,7 +435,7 @@ class FactureFournisseur
             );
 
             $requete = $this->pdo->prepare("
-                INSERT INTO FACTURE_FOURNISSEUR (
+                INSERT INTO facture_fournisseur (
                     numero_facture_fournisseur,
                     date_emission_fournisseur,
                     date_echeance_fournisseur,
@@ -498,8 +498,8 @@ class FactureFournisseur
                     e.id_exercice,
                     e.id_journal,
                     e.statut_ecriture
-                FROM FACTURE_FOURNISSEUR f
-                INNER JOIN ECRITURE_COMPTABLE e
+                FROM facture_fournisseur f
+                INNER JOIN ecriture_comptable e
                     ON e.id_ecriture = f.id_ecriture
                 WHERE f.id_facture_fournisseur = :id
                 FOR UPDATE
@@ -525,7 +525,7 @@ class FactureFournisseur
 
             $fournisseur = $this->pdo->prepare("
                 SELECT id_fournisseur
-                FROM FOURNISSEUR
+                FROM fournisseur
                 WHERE id_fournisseur = :id
                   AND actif_fournisseur = 1
             ");
@@ -558,7 +558,7 @@ class FactureFournisseur
 
             $journal = $this->pdo->prepare("
                 SELECT id_journal
-                FROM JOURNAL_COMPTABLE
+                FROM journal_comptable
                 WHERE id_journal = :id
                   AND actif_journal = 1
                 FOR UPDATE
@@ -589,7 +589,7 @@ class FactureFournisseur
             }
 
             $requete = $this->pdo->prepare("
-                UPDATE FACTURE_FOURNISSEUR
+                UPDATE facture_fournisseur
                 SET
                     numero_facture_fournisseur = :numero,
                     date_emission_fournisseur = :date_emission,
@@ -613,7 +613,7 @@ class FactureFournisseur
             ]);
 
             $requete = $this->pdo->prepare("
-                UPDATE ECRITURE_COMPTABLE
+                UPDATE ecriture_comptable
                 SET
                     numero_piece = :numero,
                     date_ecriture = :date,

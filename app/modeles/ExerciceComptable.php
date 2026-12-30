@@ -12,7 +12,7 @@ class ExerciceComptable
 
     public function obtenirTous(?string $recherche = null): array
     {
-        $sql = "SELECT * FROM EXERCICE_COMPTABLE WHERE 1=1";
+        $sql = "SELECT * FROM exercice_comptable WHERE 1=1";
         $parametres = [];
 
         if ($recherche !== null && $recherche !== '') {
@@ -34,7 +34,7 @@ class ExerciceComptable
     public function obtenirParId(int $id): ?array
     {
         $requete = $this->pdo->prepare(
-            "SELECT * FROM EXERCICE_COMPTABLE
+            "SELECT * FROM exercice_comptable
              WHERE id_exercice = :id"
         );
 
@@ -49,7 +49,7 @@ class ExerciceComptable
         string $dateFin,
         ?int $idExclu = null
     ): bool {
-        $sql = "SELECT COUNT(*) FROM EXERCICE_COMPTABLE
+        $sql = "SELECT COUNT(*) FROM exercice_comptable
                 WHERE date_debut <= :date_fin
                 AND date_fin >= :date_debut";
 
@@ -71,7 +71,7 @@ class ExerciceComptable
 
     public function ajouter(array $donnees): bool
     {
-        $sql = "INSERT INTO EXERCICE_COMPTABLE (
+        $sql = "INSERT INTO exercice_comptable (
                     libelle_exercice,
                     date_debut,
                     date_fin,
@@ -90,7 +90,7 @@ class ExerciceComptable
 
     public function modifier(int $id, array $donnees): bool
     {
-        $sql = "UPDATE EXERCICE_COMPTABLE SET
+        $sql = "UPDATE exercice_comptable SET
                     libelle_exercice = :libelle_exercice,
                     date_debut = :date_debut,
                     date_fin = :date_fin
@@ -106,7 +106,7 @@ class ExerciceComptable
 
     public function changerStatut(int $id, string $statut): bool
     {
-        $sql = "UPDATE EXERCICE_COMPTABLE
+        $sql = "UPDATE exercice_comptable
                 SET statut_exercice = :statut
                 WHERE id_exercice = :id
                 AND statut_exercice != 'CLOTURE'";
@@ -126,7 +126,7 @@ class ExerciceComptable
         try {
             $requete = $this->pdo->prepare("
                 SELECT id_exercice, date_debut, date_fin, statut_exercice
-                FROM EXERCICE_COMPTABLE
+                FROM exercice_comptable
                 WHERE id_exercice = :id
                 FOR UPDATE
             ");
@@ -141,7 +141,7 @@ class ExerciceComptable
 
             $requete = $this->pdo->prepare("
                 SELECT id_ecriture
-                FROM ECRITURE_COMPTABLE
+                FROM ecriture_comptable
                 WHERE id_exercice = :id
                 FOR UPDATE
             ");
@@ -150,8 +150,8 @@ class ExerciceComptable
 
             $requete = $this->pdo->prepare("
                 SELECT COUNT(*)
-                FROM ECRITURE_COMPTABLE e
-                LEFT JOIN JOURNAL_COMPTABLE j
+                FROM ecriture_comptable e
+                LEFT JOIN journal_comptable j
                     ON j.id_journal = e.id_journal
                 WHERE e.id_exercice = :id
                   AND (
@@ -164,21 +164,21 @@ class ExerciceComptable
                       OR e.date_ecriture > :date_fin
                       OR (
                           SELECT COUNT(*)
-                          FROM LIGNE_ECRITURE le
+                          FROM ligne_ecriture le
                           WHERE le.id_ecriture = e.id_ecriture
                       ) < 2
                       OR (
                           SELECT COALESCE(SUM(le.montant_debit), 0)
-                          FROM LIGNE_ECRITURE le
+                          FROM ligne_ecriture le
                           WHERE le.id_ecriture = e.id_ecriture
                       ) <> (
                           SELECT COALESCE(SUM(le.montant_credit), 0)
-                          FROM LIGNE_ECRITURE le
+                          FROM ligne_ecriture le
                           WHERE le.id_ecriture = e.id_ecriture
                       )
                       OR EXISTS (
                           SELECT 1
-                          FROM LIGNE_ECRITURE le
+                          FROM ligne_ecriture le
                           WHERE le.id_ecriture = e.id_ecriture
                             AND (
                                 le.montant_debit < 0
@@ -192,7 +192,7 @@ class ExerciceComptable
                       )
                       OR EXISTS (
                           SELECT 1
-                          FROM ECRITURE_COMPTABLE autre
+                          FROM ecriture_comptable autre
                           WHERE autre.id_journal = e.id_journal
                             AND autre.numero_piece = e.numero_piece
                             AND autre.id_ecriture <> e.id_ecriture
@@ -219,7 +219,7 @@ class ExerciceComptable
             }
 
             $requete = $this->pdo->prepare("
-                UPDATE EXERCICE_COMPTABLE
+                UPDATE exercice_comptable
                 SET statut_exercice = 'CLOTURE',
                     date_cloture = CURDATE()
                 WHERE id_exercice = :id
@@ -229,7 +229,7 @@ class ExerciceComptable
 
             if ($requete->rowCount() !== 1) {
                 throw new DomainException(
-                    'La clôture de l’exercice a échoué.'
+                    'La clôture de lexercice a échoué.'
                 );
             }
 
@@ -251,8 +251,8 @@ class ExerciceComptable
 
         foreach ([
             [
-                'facture' => 'FACTURE_CLIENT',
-                'paiement' => 'PAIEMENT_CLIENT',
+                'facture' => 'facture_client',
+                'paiement' => 'paiement_client',
                 'id_facture' => 'id_facture_client',
                 'montant_facture' => 'montant_ttc_client',
                 'montant_paiement' => 'montant_paiement_client',
@@ -261,8 +261,8 @@ class ExerciceComptable
                 'statut' => 'statut_client'
             ],
             [
-                'facture' => 'FACTURE_FOURNISSEUR',
-                'paiement' => 'PAIEMENT_FOURNISSEUR',
+                'facture' => 'facture_fournisseur',
+                'paiement' => 'paiement_fournisseur',
                 'id_facture' => 'id_facture_fournisseur',
                 'montant_facture' => 'montant_ttc_fournisseur',
                 'montant_paiement' => 'montant_paiement_fournisseur',
@@ -274,14 +274,14 @@ class ExerciceComptable
             $requete = $this->pdo->prepare("
                 SELECT COUNT(*)
                 FROM {$definition['facture']} f
-                INNER JOIN ECRITURE_COMPTABLE e
+                INNER JOIN ecriture_comptable e
                     ON e.id_ecriture = f.id_ecriture
                 WHERE (
                     e.id_exercice = :id_exercice
                     OR EXISTS (
                         SELECT 1
                         FROM {$definition['paiement']} p
-                        INNER JOIN ECRITURE_COMPTABLE pe
+                        INNER JOIN ecriture_comptable pe
                             ON pe.id_ecriture = p.id_ecriture
                         WHERE p.{$definition['id_facture']} = f.{$definition['id_facture']}
                           AND pe.id_exercice = :id_paiement_exercice
@@ -297,12 +297,12 @@ class ExerciceComptable
                               COALESCE((
                                   SELECT SUM(p.{$definition['montant_paiement']})
                                   FROM {$definition['paiement']} p
-                                  INNER JOIN ECRITURE_COMPTABLE pe
+                                  INNER JOIN ecriture_comptable pe
                                       ON pe.id_ecriture = p.id_ecriture
                                   WHERE p.{$definition['id_facture']} = f.{$definition['id_facture']}
                                     AND NOT EXISTS (
                                         SELECT 1
-                                        FROM ECRITURE_COMPTABLE r
+                                        FROM ecriture_comptable r
                                         WHERE r.libelle_ecriture =
                                             CONCAT('CONTREPASSATION ECRITURE #', pe.id_ecriture)
                                           AND r.statut_ecriture = 'VALIDE'
@@ -311,13 +311,13 @@ class ExerciceComptable
                               OR EXISTS (
                                   SELECT 1
                                   FROM {$definition['paiement']} p
-                                  INNER JOIN ECRITURE_COMPTABLE pe
+                                  INNER JOIN ecriture_comptable pe
                                       ON pe.id_ecriture = p.id_ecriture
                                   WHERE p.{$definition['id_facture']} = f.{$definition['id_facture']}
                                     AND pe.statut_ecriture <> 'VALIDE'
                                     AND NOT EXISTS (
                                         SELECT 1
-                                        FROM ECRITURE_COMPTABLE r
+                                        FROM ecriture_comptable r
                                         WHERE r.libelle_ecriture =
                                             CONCAT('CONTREPASSATION ECRITURE #', pe.id_ecriture)
                                           AND r.statut_ecriture = 'VALIDE'
@@ -330,12 +330,12 @@ class ExerciceComptable
                           AND COALESCE((
                               SELECT SUM(p.{$definition['montant_paiement']})
                               FROM {$definition['paiement']} p
-                              INNER JOIN ECRITURE_COMPTABLE pe
+                              INNER JOIN ecriture_comptable pe
                                   ON pe.id_ecriture = p.id_ecriture
                               WHERE p.{$definition['id_facture']} = f.{$definition['id_facture']}
                                 AND NOT EXISTS (
                                     SELECT 1
-                                    FROM ECRITURE_COMPTABLE r
+                                    FROM ecriture_comptable r
                                     WHERE r.libelle_ecriture =
                                         CONCAT('CONTREPASSATION ECRITURE #', pe.id_ecriture)
                                       AND r.statut_ecriture = 'VALIDE'
@@ -344,13 +344,13 @@ class ExerciceComptable
                           AND NOT EXISTS (
                               SELECT 1
                               FROM {$definition['paiement']} p
-                              INNER JOIN ECRITURE_COMPTABLE pe
+                              INNER JOIN ecriture_comptable pe
                                   ON pe.id_ecriture = p.id_ecriture
                               WHERE p.{$definition['id_facture']} = f.{$definition['id_facture']}
                                 AND pe.statut_ecriture <> 'VALIDE'
                                 AND NOT EXISTS (
                                     SELECT 1
-                                    FROM ECRITURE_COMPTABLE r
+                                    FROM ecriture_comptable r
                                     WHERE r.libelle_ecriture =
                                         CONCAT('CONTREPASSATION ECRITURE #', pe.id_ecriture)
                                       AND r.statut_ecriture = 'VALIDE'
@@ -362,7 +362,7 @@ class ExerciceComptable
                           AND (
                               NOT EXISTS (
                                   SELECT 1
-                                  FROM ECRITURE_COMPTABLE r
+                                  FROM ecriture_comptable r
                                   WHERE r.libelle_ecriture =
                                       CONCAT('CONTREPASSATION ECRITURE #', e.id_ecriture)
                                     AND r.statut_ecriture = 'VALIDE'
@@ -370,12 +370,12 @@ class ExerciceComptable
                               OR COALESCE((
                                   SELECT SUM(p.{$definition['montant_paiement']})
                                   FROM {$definition['paiement']} p
-                                  INNER JOIN ECRITURE_COMPTABLE pe
+                                  INNER JOIN ecriture_comptable pe
                                       ON pe.id_ecriture = p.id_ecriture
                                   WHERE p.{$definition['id_facture']} = f.{$definition['id_facture']}
                                     AND NOT EXISTS (
                                         SELECT 1
-                                        FROM ECRITURE_COMPTABLE r
+                                        FROM ecriture_comptable r
                                         WHERE r.libelle_ecriture =
                                             CONCAT('CONTREPASSATION ECRITURE #', pe.id_ecriture)
                                           AND r.statut_ecriture = 'VALIDE'
@@ -386,12 +386,12 @@ class ExerciceComptable
                       OR COALESCE((
                           SELECT SUM(p.{$definition['montant_paiement']})
                           FROM {$definition['paiement']} p
-                          INNER JOIN ECRITURE_COMPTABLE pe
+                          INNER JOIN ecriture_comptable pe
                               ON pe.id_ecriture = p.id_ecriture
                           WHERE p.{$definition['id_facture']} = f.{$definition['id_facture']}
                             AND NOT EXISTS (
                                 SELECT 1
-                                FROM ECRITURE_COMPTABLE r
+                                FROM ecriture_comptable r
                                 WHERE r.libelle_ecriture =
                                     CONCAT('CONTREPASSATION ECRITURE #', pe.id_ecriture)
                                   AND r.statut_ecriture = 'VALIDE'

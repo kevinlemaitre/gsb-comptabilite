@@ -20,7 +20,7 @@ class Utilisateur
                     role,
                     date_creation,
                     actif_utilisateur
-                FROM UTILISATEUR
+                FROM utilisateur
                 WHERE 1=1";
 
         $parametres = [];
@@ -55,7 +55,7 @@ class Utilisateur
                 role,
                 date_creation,
                 actif_utilisateur
-             FROM UTILISATEUR
+             FROM utilisateur
              WHERE id_utilisateur = :id"
         );
 
@@ -70,7 +70,7 @@ class Utilisateur
     {
         $requete = $this->pdo->prepare(
             "SELECT *
-             FROM UTILISATEUR
+             FROM utilisateur
              WHERE email_utilisateur = :email
              LIMIT 1"
         );
@@ -84,7 +84,7 @@ class Utilisateur
 
     public function ajouter(array $donnees): bool
     {
-        $sql = "INSERT INTO UTILISATEUR (
+        $sql = "INSERT INTO utilisateur (
                     nom_utilisateur,
                     prenom_utilisateur,
                     email_utilisateur,
@@ -113,7 +113,7 @@ class Utilisateur
 
     public function modifier(int $id, array $donnees): bool
     {
-        $sql = "UPDATE UTILISATEUR SET
+        $sql = "UPDATE utilisateur SET
                     nom_utilisateur = :nom,
                     prenom_utilisateur = :prenom,
                     email_utilisateur = :email,
@@ -134,7 +134,7 @@ class Utilisateur
     public function changerMotDePasse(int $id, string $motDePasse): bool
     {
         $requete = $this->pdo->prepare(
-            "UPDATE UTILISATEUR
+            "UPDATE utilisateur
              SET mot_de_passe = :mot_de_passe
              WHERE id_utilisateur = :id"
         );
@@ -148,7 +148,7 @@ class Utilisateur
     public function changerStatut(int $id, bool $actif): bool
     {
         $requete = $this->pdo->prepare(
-            "UPDATE UTILISATEUR
+            "UPDATE utilisateur
              SET actif_utilisateur = :actif
              WHERE id_utilisateur = :id"
         );
@@ -163,7 +163,7 @@ class Utilisateur
     {
         $requete = $this->pdo->query("
             SELECT id_utilisateur
-            FROM UTILISATEUR
+            FROM utilisateur
             WHERE role = 'Administrateur'
               AND actif_utilisateur = 1
             FOR UPDATE
@@ -175,7 +175,7 @@ class Utilisateur
     public function emailExiste(string $email, ?int $idExclu = null): bool
     {
         $sql = "SELECT COUNT(*)
-                FROM UTILISATEUR
+                FROM utilisateur
                 WHERE email_utilisateur = :email";
 
         $parametres = ['email' => $email];

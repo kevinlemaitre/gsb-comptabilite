@@ -13,7 +13,7 @@ class Fournisseur
     // Récupérer tous les fournisseurs
     public function obtenirTous(): array
     {
-        $sql = "SELECT * FROM FOURNISSEUR
+        $sql = "SELECT * FROM fournisseur
                 ORDER BY raison_sociale ASC";
 
         $requete = $this->pdo->prepare($sql);
@@ -25,7 +25,7 @@ class Fournisseur
     // Ajouter un fournisseur
     public function ajouter(array $donnees): bool
     {
-        $sql = "INSERT INTO FOURNISSEUR (
+        $sql = "INSERT INTO fournisseur (
                     raison_sociale,
                     siret,
                     email_fournisseur,
@@ -51,7 +51,7 @@ class Fournisseur
     // Récupérer un fournisseur par son identifiant
     public function obtenirParId(int $id): ?array
     {
-        $sql = "SELECT * FROM FOURNISSEUR
+        $sql = "SELECT * FROM fournisseur
                 WHERE id_fournisseur = :id";
 
         $requete = $this->pdo->prepare($sql);
@@ -65,7 +65,7 @@ class Fournisseur
     // Modifier un fournisseur
     public function modifier(int $id, array $donnees): bool
     {
-        $sql = "UPDATE FOURNISSEUR SET
+        $sql = "UPDATE fournisseur SET
                     raison_sociale = :raison_sociale,
                     siret = :siret,
                     email_fournisseur = :email_fournisseur,

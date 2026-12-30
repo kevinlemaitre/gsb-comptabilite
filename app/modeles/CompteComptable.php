@@ -18,7 +18,7 @@ class CompteComptable
         ?int $classe = null,
         ?string $recherche = null
     ): array {
-        $sql = "SELECT * FROM COMPTE_COMPTABLE WHERE 1=1";
+        $sql = "SELECT * FROM compte_comptable WHERE 1=1";
         $parametres = [];
 
         if ($classe !== null) {
@@ -48,7 +48,7 @@ class CompteComptable
      */
     public function ajouter(array $donnees): bool
     {
-        $sql = "INSERT INTO COMPTE_COMPTABLE (
+        $sql = "INSERT INTO compte_comptable (
                     numero_compte,
                     libelle_compte,
                     classe,
@@ -72,7 +72,7 @@ class CompteComptable
      */
     public function obtenirParId(int $id): ?array
     {
-        $sql = "SELECT * FROM COMPTE_COMPTABLE
+        $sql = "SELECT * FROM compte_comptable
                 WHERE id_compte = :id";
 
         $requete = $this->pdo->prepare($sql);
@@ -90,7 +90,7 @@ class CompteComptable
     {
         $verrou = $this->pdo->prepare("
             SELECT id_compte
-            FROM COMPTE_COMPTABLE
+            FROM compte_comptable
             WHERE id_compte = :id
             FOR UPDATE
         ");
@@ -106,7 +106,7 @@ class CompteComptable
             );
         }
 
-        $sql = "UPDATE COMPTE_COMPTABLE SET
+        $sql = "UPDATE compte_comptable SET
                     numero_compte = :numero_compte,
                     libelle_compte = :libelle_compte,
                     classe = :classe,
@@ -124,7 +124,7 @@ class CompteComptable
     {
         $requete = $this->pdo->prepare("
             SELECT COUNT(*)
-            FROM LIGNE_ECRITURE
+            FROM ligne_ecriture
             WHERE id_compte = :id
         ");
         $requete->execute(['id' => $id]);
@@ -137,7 +137,7 @@ class CompteComptable
      */
     public function changerStatut(int $id, bool $actif): bool
     {
-        $sql = "UPDATE COMPTE_COMPTABLE
+        $sql = "UPDATE compte_comptable
                 SET actif_compte = :actif
                 WHERE id_compte = :id";
 

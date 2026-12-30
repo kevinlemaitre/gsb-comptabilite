@@ -33,21 +33,21 @@ class PaiementClient
                 f.montant_ttc_client -
                     COALESCE(p.total_paye, 0)
                     AS reste_du
-            FROM FACTURE_CLIENT f
-            INNER JOIN CLIENT c
+            FROM facture_client f
+            INNER JOIN client c
                 ON c.id_client = f.id_client
-            INNER JOIN ECRITURE_COMPTABLE e
+            INNER JOIN ecriture_comptable e
                 ON e.id_ecriture = f.id_ecriture
             LEFT JOIN (
                 SELECT
                     p.id_facture_client,
                     SUM(p.montant_paiement_client) AS total_paye
-                FROM PAIEMENT_CLIENT p
-                INNER JOIN ECRITURE_COMPTABLE pe
+                FROM paiement_client p
+                INNER JOIN ecriture_comptable pe
                     ON pe.id_ecriture = p.id_ecriture
                 WHERE NOT EXISTS (
                     SELECT 1
-                    FROM ECRITURE_COMPTABLE r
+                    FROM ecriture_comptable r
                     WHERE r.libelle_ecriture =
                         CONCAT('CONTREPASSATION ECRITURE #', pe.id_ecriture)
                       AND r.statut_ecriture = 'VALIDE'
@@ -74,8 +74,8 @@ class PaiementClient
                 p.*,
                 e.numero_piece,
                 e.statut_ecriture
-            FROM PAIEMENT_CLIENT p
-            INNER JOIN ECRITURE_COMPTABLE e
+            FROM paiement_client p
+            INNER JOIN ecriture_comptable e
                 ON e.id_ecriture = p.id_ecriture
             WHERE p.id_facture_client = :id
             ORDER BY p.date_paiement_client DESC,
@@ -94,7 +94,7 @@ class PaiementClient
     {
         $requete = $this->pdo->prepare("
             SELECT id_exercice
-            FROM EXERCICE_COMPTABLE
+            FROM exercice_comptable
             WHERE statut_exercice = 'OUVERT'
               AND :date BETWEEN date_debut AND date_fin
             LIMIT 1
@@ -114,7 +114,7 @@ class PaiementClient
     {
         $requete = $this->pdo->prepare("
             SELECT id_compte
-            FROM COMPTE_COMPTABLE
+            FROM compte_comptable
             WHERE numero_compte = :numero
               AND actif_compte = 1
             LIMIT 1
@@ -167,7 +167,7 @@ class PaiementClient
         }
 
         $requete = $this->pdo->prepare("
-            INSERT INTO ECRITURE_COMPTABLE (
+            INSERT INTO ecriture_comptable (
                 numero_piece,
                 date_ecriture,
                 libelle_ecriture,
@@ -215,7 +215,7 @@ class PaiementClient
         ReglesComptables::validerLignes($lignes);
 
         $requeteLigne = $this->pdo->prepare("
-            INSERT INTO LIGNE_ECRITURE (
+            INSERT INTO ligne_ecriture (
                 libelle_ligne,
                 montant_debit,
                 montant_credit,
@@ -315,8 +315,8 @@ class PaiementClient
                 SELECT
                     f.*,
                     e.statut_ecriture
-                FROM FACTURE_CLIENT f
-                INNER JOIN ECRITURE_COMPTABLE e
+                FROM facture_client f
+                INNER JOIN ecriture_comptable e
                     ON e.id_ecriture = f.id_ecriture
                 WHERE f.id_facture_client = :id
                 FOR UPDATE
@@ -351,15 +351,15 @@ class PaiementClient
 
             $requete = $this->pdo->prepare("
                 SELECT COUNT(*)
-                FROM ECRITURE_COMPTABLE r
+                FROM ecriture_comptable r
                 WHERE r.statut_ecriture = 'BROUILLON'
                   AND (
                       r.libelle_ecriture =
                           CONCAT(:prefixe_facture, :id_ecriture)
                       OR r.libelle_ecriture IN (
                           SELECT CONCAT(:prefixe_paiement, pe.id_ecriture)
-                          FROM PAIEMENT_CLIENT p
-                          INNER JOIN ECRITURE_COMPTABLE pe
+                          FROM paiement_client p
+                          INNER JOIN ecriture_comptable pe
                               ON pe.id_ecriture = p.id_ecriture
                           WHERE p.id_facture_client = :id_facture
                       )
@@ -383,13 +383,13 @@ class PaiementClient
                 SELECT COALESCE(
                     SUM(p.montant_paiement_client), 0
                 )
-                FROM PAIEMENT_CLIENT p
-                INNER JOIN ECRITURE_COMPTABLE pe
+                FROM paiement_client p
+                INNER JOIN ecriture_comptable pe
                     ON pe.id_ecriture = p.id_ecriture
                 WHERE p.id_facture_client = :id
                   AND NOT EXISTS (
                       SELECT 1
-                      FROM ECRITURE_COMPTABLE r
+                      FROM ecriture_comptable r
                       WHERE r.libelle_ecriture =
                           CONCAT(:prefixe, pe.id_ecriture)
                         AND r.statut_ecriture = 'VALIDE'
@@ -444,7 +444,7 @@ class PaiementClient
             // sécuriser la numérotation commune des paiements.
             $requete = $this->pdo->prepare("
                 SELECT id_journal
-                FROM JOURNAL_COMPTABLE
+                FROM journal_comptable
                 WHERE code_journal = 'BQ'
                   AND actif_journal = 1
                 LIMIT 1
@@ -490,7 +490,7 @@ class PaiementClient
 
             // Enregistre le paiement et son lien vers l'écriture.
             $requete = $this->pdo->prepare("
-                INSERT INTO PAIEMENT_CLIENT (
+                INSERT INTO paiement_client (
                     date_paiement_client,
                     montant_paiement_client,
                     mode_paiement_client,

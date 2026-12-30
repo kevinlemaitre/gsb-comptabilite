@@ -6,7 +6,7 @@
 
     <title><?= htmlspecialchars($titre ?? 'GSB Comptabilité') ?></title>
 
-    <link rel="stylesheet" href="/gsb-comptabilite/public/css/style.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>/css/style.css">
 </head>
 
 <body>

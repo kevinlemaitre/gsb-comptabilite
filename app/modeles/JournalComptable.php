@@ -13,7 +13,7 @@ class JournalComptable
     // Récupérer tous les journaux
     public function obtenirTous(?string $recherche = null): array
     {
-        $sql = "SELECT * FROM JOURNAL_COMPTABLE WHERE 1=1";
+        $sql = "SELECT * FROM journal_comptable WHERE 1=1";
         $parametres = [];
 
         if ($recherche !== null && $recherche !== '') {
@@ -37,7 +37,7 @@ class JournalComptable
     // Ajouter un journal
     public function ajouter(array $donnees): bool
     {
-        $sql = "INSERT INTO JOURNAL_COMPTABLE (
+        $sql = "INSERT INTO journal_comptable (
                     code_journal,
                     libelle_journal,
                     type_journal,
@@ -57,7 +57,7 @@ class JournalComptable
     // Récupérer un journal par son identifiant
     public function obtenirParId(int $id): ?array
     {
-        $sql = "SELECT * FROM JOURNAL_COMPTABLE
+        $sql = "SELECT * FROM journal_comptable
                 WHERE id_journal = :id";
 
         $requete = $this->pdo->prepare($sql);
@@ -71,7 +71,7 @@ class JournalComptable
     // Modifier un journal
     public function modifier(int $id, array $donnees): bool
     {
-        $sql = "UPDATE JOURNAL_COMPTABLE SET
+        $sql = "UPDATE journal_comptable SET
                     code_journal = :code_journal,
                     libelle_journal = :libelle_journal,
                     type_journal = :type_journal
@@ -87,7 +87,7 @@ class JournalComptable
     // Activer ou désactiver un journal
     public function changerStatut(int $id, bool $actif): bool
     {
-        $sql = "UPDATE JOURNAL_COMPTABLE
+        $sql = "UPDATE journal_comptable
                 SET actif_journal = :actif
                 WHERE id_journal = :id";
 

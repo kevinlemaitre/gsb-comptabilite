@@ -49,7 +49,7 @@ class HistoriqueAudit
             : null;
 
         $requete = $this->pdo->prepare("
-            INSERT INTO HISTORIQUE_AUDIT (
+            INSERT INTO historique_audit (
                 type_action,
                 description_action,
                 entite_concernee,
@@ -100,8 +100,8 @@ class HistoriqueAudit
                 a.*,
                 u.nom_utilisateur,
                 u.prenom_utilisateur
-            FROM HISTORIQUE_AUDIT a
-            LEFT JOIN UTILISATEUR u
+            FROM historique_audit a
+            LEFT JOIN utilisateur u
                 ON u.id_utilisateur = a.id_utilisateur
             WHERE 1 = 1
         ";
@@ -156,8 +156,8 @@ class HistoriqueAudit
                 a.*,
                 u.nom_utilisateur,
                 u.prenom_utilisateur
-            FROM HISTORIQUE_AUDIT a
-            LEFT JOIN UTILISATEUR u
+            FROM historique_audit a
+            LEFT JOIN utilisateur u
                 ON u.id_utilisateur = a.id_utilisateur
             WHERE a.id_audit = :id
         ");

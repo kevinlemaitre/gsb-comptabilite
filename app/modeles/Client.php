@@ -11,7 +11,7 @@ class Client
 
     public function obtenirTous(?string $statut = null): array
 {
-    $sql = "SELECT * FROM CLIENT";
+    $sql = "SELECT * FROM client";
     $parametres = [];
 
     if ($statut === 'actif') {
@@ -31,7 +31,7 @@ class Client
 
     public function ajouter(array $donnees): bool
     {
-        $sql = "INSERT INTO CLIENT (
+        $sql = "INSERT INTO client (
                 nom_client,
                 prenom_client,
                 email_client,
@@ -65,7 +65,7 @@ class Client
     // Récupérer un client par son identifiant
 public function obtenirParId(int $id): ?array
 {
-    $sql = "SELECT * FROM CLIENT WHERE id_client = :id";
+    $sql = "SELECT * FROM client WHERE id_client = :id";
 
     $requete = $this->pdo->prepare($sql);
     $requete->execute(['id' => $id]);
@@ -78,7 +78,7 @@ public function obtenirParId(int $id): ?array
 // Modifier les informations d'un client
 public function modifier(int $id, array $donnees): bool
 {
-    $sql = "UPDATE CLIENT SET
+    $sql = "UPDATE client SET
                 nom_client = :nom,
                 prenom_client = :prenom,
                 email_client = :email,
@@ -105,7 +105,7 @@ public function modifier(int $id, array $donnees): bool
 // Activer un client
 public function activer(int $id): bool
 {
-    $sql = "UPDATE CLIENT
+    $sql = "UPDATE client
             SET actif_client = TRUE
             WHERE id_client = :id";
 
@@ -117,7 +117,7 @@ public function activer(int $id): bool
 // Désactiver un client
 public function desactiver(int $id): bool
 {
-    $sql = "UPDATE CLIENT
+    $sql = "UPDATE client
             SET actif_client = FALSE
             WHERE id_client = :id";
 
@@ -132,7 +132,7 @@ public function obtenirStatistiques(): array
                 COUNT(*) AS total,
                 SUM(CASE WHEN actif_client = TRUE THEN 1 ELSE 0 END) AS actifs,
                 SUM(CASE WHEN actif_client = FALSE THEN 1 ELSE 0 END) AS inactifs
-            FROM CLIENT";
+            FROM client";
 
     $requete = $this->pdo->prepare($sql);
     $requete->execute();

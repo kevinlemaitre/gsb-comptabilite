@@ -9,6 +9,18 @@ if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
+$scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME']);
+if (
+    isset($_SERVER['HTTP_HOST'])
+    && str_starts_with($_SERVER['HTTP_HOST'], 'localhost')
+) {
+    $baseUrl = '/gsb-comptabilite/public';
+} else {
+    $baseUrl = '/gsb-comptabilite';
+}
+
+define('BASE_URL', $baseUrl);
+
 require_once __DIR__ . '/../config/database.php';
 
 require_once __DIR__ . '/../app/controlleurs/AccueilControlleur.php';

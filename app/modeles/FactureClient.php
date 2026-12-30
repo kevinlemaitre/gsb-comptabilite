@@ -25,8 +25,8 @@ class FactureClient
                 f.*,
                 c.nom_client,
                 c.prenom_client
-            FROM FACTURE_CLIENT f
-            INNER JOIN CLIENT c ON c.id_client = f.id_client
+            FROM facture_client f
+            INNER JOIN client c ON c.id_client = f.id_client
             WHERE 1 = 1
         ";
 
@@ -73,9 +73,9 @@ class FactureClient
                 e.date_ecriture,
                 e.libelle_ecriture,
                 e.statut_ecriture
-            FROM FACTURE_CLIENT f
-            INNER JOIN CLIENT c ON c.id_client = f.id_client
-            INNER JOIN ECRITURE_COMPTABLE e ON e.id_ecriture = f.id_ecriture
+            FROM facture_client f
+            INNER JOIN client c ON c.id_client = f.id_client
+            INNER JOIN ecriture_comptable e ON e.id_ecriture = f.id_ecriture
             WHERE f.id_facture_client = :id
         ");
 
@@ -96,10 +96,10 @@ class FactureClient
                 le.*,
                 cc.numero_compte,
                 cc.libelle_compte
-            FROM FACTURE_CLIENT f
-            INNER JOIN LIGNE_ECRITURE le
+            FROM facture_client f
+            INNER JOIN ligne_ecriture le
                 ON le.id_ecriture = f.id_ecriture
-            INNER JOIN COMPTE_COMPTABLE cc
+            INNER JOIN compte_comptable cc
                 ON cc.id_compte = le.id_compte
             WHERE f.id_facture_client = :id
             ORDER BY le.ordre_ligne
@@ -117,7 +117,7 @@ class FactureClient
     {
         $requete = $this->pdo->query("
             SELECT id_client, nom_client, prenom_client
-            FROM CLIENT
+            FROM client
             WHERE actif_client = 1
             ORDER BY nom_client, prenom_client
         ");
@@ -132,7 +132,7 @@ class FactureClient
     {
         $sql = "
             SELECT COUNT(*)
-            FROM FACTURE_CLIENT
+            FROM facture_client
             WHERE numero_facture_client = :numero
         ";
 
@@ -177,7 +177,7 @@ class FactureClient
     {
         $requete = $this->pdo->prepare("
             SELECT id_exercice
-            FROM EXERCICE_COMPTABLE
+            FROM exercice_comptable
             WHERE statut_exercice = 'OUVERT'
               AND :date BETWEEN date_debut AND date_fin
             LIMIT 1
@@ -198,7 +198,7 @@ class FactureClient
     {
         $requete = $this->pdo->prepare("
             SELECT id_compte
-            FROM COMPTE_COMPTABLE
+            FROM compte_comptable
             WHERE numero_compte = :numero
               AND actif_compte = 1
             LIMIT 1
@@ -223,7 +223,7 @@ class FactureClient
     ): int {
         $requete = $this->pdo->prepare("
             SELECT id_journal
-            FROM JOURNAL_COMPTABLE
+            FROM journal_comptable
             WHERE code_journal = 'VE'
               AND actif_journal = 1
             LIMIT 1
@@ -262,7 +262,7 @@ class FactureClient
         }
 
         $requete = $this->pdo->prepare("
-            INSERT INTO ECRITURE_COMPTABLE (
+            INSERT INTO ecriture_comptable (
                 numero_piece,
                 date_ecriture,
                 libelle_ecriture,
@@ -319,7 +319,7 @@ class FactureClient
         ReglesComptables::validerLignes($lignes);
 
         $requeteLigne = $this->pdo->prepare("
-            INSERT INTO LIGNE_ECRITURE (
+            INSERT INTO ligne_ecriture (
                 libelle_ligne,
                 montant_debit,
                 montant_credit,
@@ -366,7 +366,7 @@ class FactureClient
         try {
             $requeteClient = $this->pdo->prepare("
                 SELECT id_client
-                FROM CLIENT
+                FROM client
                 WHERE id_client = :id
                   AND actif_client = 1
             ");
@@ -399,7 +399,7 @@ class FactureClient
             );
 
             $requete = $this->pdo->prepare("
-                INSERT INTO FACTURE_CLIENT (
+                INSERT INTO facture_client (
                     numero_facture_client,
                     date_emission_client,
                     date_echeance_client,
@@ -458,8 +458,8 @@ class FactureClient
         try {
             $requete = $this->pdo->prepare("
                 SELECT f.*, e.id_exercice, e.id_journal
-                FROM FACTURE_CLIENT f
-                INNER JOIN ECRITURE_COMPTABLE e
+                FROM facture_client f
+                INNER JOIN ecriture_comptable e
                     ON e.id_ecriture = f.id_ecriture
                 WHERE f.id_facture_client = :id
                 FOR UPDATE
@@ -477,7 +477,7 @@ class FactureClient
 
             $client = $this->pdo->prepare("
                 SELECT id_client
-                FROM CLIENT
+                FROM client
                 WHERE id_client = :id
                   AND actif_client = 1
             ");
@@ -500,7 +500,7 @@ class FactureClient
 
             $journal = $this->pdo->prepare("
                 SELECT id_journal
-                FROM JOURNAL_COMPTABLE
+                FROM journal_comptable
                 WHERE id_journal = :id
                   AND actif_journal = 1
                 FOR UPDATE
@@ -529,7 +529,7 @@ class FactureClient
             }
 
             $requete = $this->pdo->prepare("
-                UPDATE FACTURE_CLIENT
+                UPDATE facture_client
                 SET numero_facture_client = :numero,
                     date_emission_client = :date_emission,
                     date_echeance_client = :date_echeance,
@@ -552,7 +552,7 @@ class FactureClient
             ]);
 
             $requete = $this->pdo->prepare("
-                UPDATE ECRITURE_COMPTABLE
+                UPDATE ecriture_comptable
                 SET numero_piece = :numero,
                     date_ecriture = :date,
                     libelle_ecriture = :libelle,

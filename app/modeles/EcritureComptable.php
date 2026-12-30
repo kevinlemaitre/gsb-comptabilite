@@ -37,14 +37,14 @@ class EcritureComptable
                 u.prenom_utilisateur,
                 COALESCE(SUM(le.montant_debit), 0) AS total_debit,
                 COALESCE(SUM(le.montant_credit), 0) AS total_credit
-            FROM ECRITURE_COMPTABLE e
-            INNER JOIN JOURNAL_COMPTABLE j
+            FROM ecriture_comptable e
+            INNER JOIN journal_comptable j
                 ON e.id_journal = j.id_journal
-            INNER JOIN EXERCICE_COMPTABLE ex
+            INNER JOIN exercice_comptable ex
                 ON e.id_exercice = ex.id_exercice
-            LEFT JOIN UTILISATEUR u
+            LEFT JOIN utilisateur u
                 ON e.id_utilisateur = u.id_utilisateur
-            LEFT JOIN LIGNE_ECRITURE le
+            LEFT JOIN ligne_ecriture le
                 ON e.id_ecriture = le.id_ecriture
             GROUP BY
                 e.id_ecriture,
@@ -79,12 +79,12 @@ class EcritureComptable
                 ex.date_fin,
                 u.nom_utilisateur,
                 u.prenom_utilisateur
-            FROM ECRITURE_COMPTABLE e
-            INNER JOIN JOURNAL_COMPTABLE j
+            FROM ecriture_comptable e
+            INNER JOIN journal_comptable j
                 ON e.id_journal = j.id_journal
-            INNER JOIN EXERCICE_COMPTABLE ex
+            INNER JOIN exercice_comptable ex
                 ON e.id_exercice = ex.id_exercice
-            LEFT JOIN UTILISATEUR u
+            LEFT JOIN utilisateur u
                 ON e.id_utilisateur = u.id_utilisateur
             WHERE e.id_ecriture = :id
         ");
@@ -112,8 +112,8 @@ class EcritureComptable
                 le.ordre_ligne,
                 cc.numero_compte,
                 cc.libelle_compte
-            FROM LIGNE_ECRITURE le
-            INNER JOIN COMPTE_COMPTABLE cc
+            FROM ligne_ecriture le
+            INNER JOIN compte_comptable cc
                 ON le.id_compte = cc.id_compte
             WHERE le.id_ecriture = :id
             ORDER BY le.ordre_ligne ASC, le.id_ligne ASC
@@ -146,12 +146,12 @@ public function obtenirJournalComptable(): array
             le.montant_debit,
             le.montant_credit,
             le.ordre_ligne
-        FROM ECRITURE_COMPTABLE e
-        INNER JOIN JOURNAL_COMPTABLE j
+        FROM ecriture_comptable e
+        INNER JOIN journal_comptable j
             ON e.id_journal = j.id_journal
-        INNER JOIN LIGNE_ECRITURE le
+        INNER JOIN ligne_ecriture le
             ON e.id_ecriture = le.id_ecriture
-        INNER JOIN COMPTE_COMPTABLE cc
+        INNER JOIN compte_comptable cc
             ON le.id_compte = cc.id_compte
         WHERE e.statut_ecriture = 'VALIDE'
         ORDER BY
@@ -174,7 +174,7 @@ public function obtenirJournalComptable(): array
             SELECT
                 COALESCE(SUM(montant_debit), 0) AS total_debit,
                 COALESCE(SUM(montant_credit), 0) AS total_credit
-            FROM LIGNE_ECRITURE
+            FROM ligne_ecriture
             WHERE id_ecriture = :id
         ");
 
@@ -193,7 +193,7 @@ public function obtenirJournalComptable(): array
         try {
             $requete = $this->pdo->prepare("
                 SELECT montant_debit AS debit, montant_credit AS credit
-                FROM LIGNE_ECRITURE
+                FROM ligne_ecriture
                 WHERE id_ecriture = :id
                 ORDER BY ordre_ligne, id_ligne
             ");
@@ -213,7 +213,7 @@ public function valider(int $idEcriture): array
 
         $requete = $this->pdo->prepare("
             SELECT id_journal, id_exercice, libelle_ecriture
-            FROM ECRITURE_COMPTABLE
+            FROM ecriture_comptable
             WHERE id_ecriture = :id
         ");
         $requete->execute(['id' => $idEcriture]);
@@ -234,7 +234,7 @@ public function valider(int $idEcriture): array
 
         $requete = $this->pdo->prepare("
             SELECT date_debut, date_fin, statut_exercice
-            FROM EXERCICE_COMPTABLE
+            FROM exercice_comptable
             WHERE id_exercice = :id
             FOR UPDATE
         ");
@@ -243,7 +243,7 @@ public function valider(int $idEcriture): array
 
         $requete = $this->pdo->prepare("
             SELECT actif_journal
-            FROM JOURNAL_COMPTABLE
+            FROM journal_comptable
             WHERE id_journal = :id
             FOR UPDATE
         ");
@@ -258,7 +258,7 @@ public function valider(int $idEcriture): array
                 e.statut_ecriture,
                     e.id_journal,
                     e.id_exercice
-            FROM ECRITURE_COMPTABLE e
+            FROM ecriture_comptable e
             WHERE e.id_ecriture = :id
             FOR UPDATE
         ");
@@ -326,8 +326,8 @@ public function valider(int $idEcriture): array
                 le.montant_debit AS debit,
                 le.montant_credit AS credit,
                 cc.actif_compte
-            FROM LIGNE_ECRITURE le
-            LEFT JOIN COMPTE_COMPTABLE cc
+            FROM ligne_ecriture le
+            LEFT JOIN compte_comptable cc
                 ON le.id_compte = cc.id_compte
             WHERE le.id_ecriture = :id
             ORDER BY le.ordre_ligne, le.id_ligne
@@ -354,7 +354,7 @@ public function valider(int $idEcriture): array
         }
 
         $requete = $this->pdo->prepare("
-            UPDATE ECRITURE_COMPTABLE
+            UPDATE ecriture_comptable
             SET statut_ecriture = 'VALIDE'
             WHERE id_ecriture = :id
               AND statut_ecriture = 'BROUILLON'
@@ -416,7 +416,7 @@ public function contrepasser(
 
         $requete = $this->pdo->prepare("
             SELECT id_exercice
-            FROM EXERCICE_COMPTABLE
+            FROM exercice_comptable
             WHERE statut_exercice = 'OUVERT'
               AND :date BETWEEN date_debut AND date_fin
             LIMIT 1
@@ -435,8 +435,8 @@ public function contrepasser(
             SELECT
                 e.*,
                 j.actif_journal
-            FROM ECRITURE_COMPTABLE e
-            INNER JOIN JOURNAL_COMPTABLE j
+            FROM ecriture_comptable e
+            INNER JOIN journal_comptable j
                 ON j.id_journal = e.id_journal
             WHERE e.id_ecriture = :id
             FOR UPDATE
@@ -476,7 +476,7 @@ public function contrepasser(
                 le.montant_credit,
                 le.ordre_ligne,
                 le.id_compte
-            FROM LIGNE_ECRITURE le
+            FROM ligne_ecriture le
             WHERE le.id_ecriture = :id
             ORDER BY le.ordre_ligne, le.id_ligne
             FOR UPDATE
@@ -502,7 +502,7 @@ public function contrepasser(
         }
 
         $requete = $this->pdo->prepare("
-            INSERT INTO ECRITURE_COMPTABLE (
+            INSERT INTO ecriture_comptable (
                 numero_piece,
                 date_ecriture,
                 libelle_ecriture,
@@ -545,7 +545,7 @@ public function contrepasser(
         ReglesComptables::validerLignes($lignesInversees);
 
         $requeteLigne = $this->pdo->prepare("
-            INSERT INTO LIGNE_ECRITURE (
+            INSERT INTO ligne_ecriture (
                 libelle_ligne,
                 montant_debit,
                 montant_credit,
@@ -620,7 +620,7 @@ private function verifierAucuneContrepassationExistante(int $idEcriture): void
 {
     $requete = $this->pdo->prepare("
         SELECT COUNT(*)
-        FROM ECRITURE_COMPTABLE
+        FROM ecriture_comptable
         WHERE libelle_ecriture = :libelle
     ");
     $requete->execute([
@@ -640,7 +640,7 @@ private function verifierSourceContrepassation(
 ): void {
     $requete = $this->pdo->prepare("
         SELECT statut_ecriture, libelle_ecriture
-        FROM ECRITURE_COMPTABLE
+        FROM ecriture_comptable
         WHERE id_ecriture = :id
         FOR UPDATE
     ");
@@ -661,7 +661,7 @@ private function verifierSourceContrepassation(
 
     $requete = $this->pdo->prepare("
         SELECT COUNT(*)
-        FROM ECRITURE_COMPTABLE
+        FROM ecriture_comptable
         WHERE libelle_ecriture = :libelle
           AND id_ecriture != :id
     ");
@@ -722,13 +722,13 @@ private function verifierContrepassationFacture(int $idEcriture): void
 {
     foreach ([
         [
-            'table' => 'FACTURE_CLIENT',
+            'table' => 'facture_client',
             'statut' => 'statut_client',
             'paiements' => 'PAIEMENT_CLIENT',
             'id_facture' => 'id_facture_client'
         ],
         [
-            'table' => 'FACTURE_FOURNISSEUR',
+            'table' => 'facture_fournisseur',
             'statut' => 'statut_fournisseur',
             'paiements' => 'PAIEMENT_FOURNISSEUR',
             'id_facture' => 'id_facture_fournisseur'
@@ -755,12 +755,12 @@ private function verifierContrepassationFacture(int $idEcriture): void
         $requete = $this->pdo->prepare("
             SELECT COUNT(*)
             FROM {$definition['paiements']} p
-            INNER JOIN ECRITURE_COMPTABLE pe
+            INNER JOIN ecriture_comptable pe
                 ON pe.id_ecriture = p.id_ecriture
             WHERE p.{$definition['id_facture']} = :id
               AND NOT EXISTS (
                   SELECT 1
-                  FROM ECRITURE_COMPTABLE r
+                  FROM ecriture_comptable r
                   WHERE r.libelle_ecriture =
                       CONCAT(:prefixe, pe.id_ecriture)
                     AND r.statut_ecriture = 'VALIDE'
@@ -784,8 +784,8 @@ private function verifierContrepassationFacture(int $idEcriture): void
 private function mettreAJourStatutFactureLiee(int $idEcriture): void
 {
     foreach ([
-        ['table' => 'FACTURE_CLIENT', 'statut' => 'statut_client'],
-        ['table' => 'FACTURE_FOURNISSEUR', 'statut' => 'statut_fournisseur']
+        ['table' => 'facture_client', 'statut' => 'statut_client'],
+        ['table' => 'facture_fournisseur', 'statut' => 'statut_fournisseur']
     ] as $definition) {
         $requete = $this->pdo->prepare("
             UPDATE {$definition['table']}
@@ -802,17 +802,17 @@ private function mettreAJourStatutFactureLiee(int $idEcriture): void
 
     foreach ([
         [
-            'table' => 'PAIEMENT_CLIENT',
+            'table' => 'paiement_client',
             'id_facture' => 'id_facture_client',
-            'facture_table' => 'FACTURE_CLIENT',
+            'facture_table' => 'facture_client',
             'statut' => 'statut_client',
             'montant_facture' => 'montant_ttc_client',
             'montant_paiement' => 'montant_paiement_client'
         ],
         [
-            'table' => 'PAIEMENT_FOURNISSEUR',
+            'table' => 'paiement_fournisseur',
             'id_facture' => 'id_facture_fournisseur',
-            'facture_table' => 'FACTURE_FOURNISSEUR',
+            'facture_table' => 'facture_fournisseur',
             'statut' => 'statut_fournisseur',
             'montant_facture' => 'montant_ttc_fournisseur',
             'montant_paiement' => 'montant_paiement_fournisseur'
@@ -838,17 +838,17 @@ private function appliquerContrepassation(int $idSource): void
 {
     foreach ([
         [
-            'facture' => 'FACTURE_CLIENT',
+            'facture' => 'facture_client',
             'statut' => 'statut_client',
-            'paiement' => 'PAIEMENT_CLIENT',
+            'paiement' => 'paiement_client',
             'id_facture' => 'id_facture_client',
             'montant_facture' => 'montant_ttc_client',
             'montant_paiement' => 'montant_paiement_client'
         ],
         [
-            'facture' => 'FACTURE_FOURNISSEUR',
+            'facture' => 'facture_fournisseur',
             'statut' => 'statut_fournisseur',
-            'paiement' => 'PAIEMENT_FOURNISSEUR',
+            'paiement' => 'paiement_fournisseur',
             'id_facture' => 'id_facture_fournisseur',
             'montant_facture' => 'montant_ttc_fournisseur',
             'montant_paiement' => 'montant_paiement_fournisseur'
@@ -919,12 +919,12 @@ private function recalculerStatutFacture(array $definition, int $idFacture): voi
             COALESCE(SUM(CASE WHEN pe.statut_ecriture <> 'VALIDE' THEN 1 ELSE 0 END), 0)
                 AS paiements_en_attente
         FROM {$definition['table']} p
-        INNER JOIN ECRITURE_COMPTABLE pe
+        INNER JOIN ecriture_comptable pe
             ON pe.id_ecriture = p.id_ecriture
         WHERE p.{$definition['id_facture']} = :id
           AND NOT EXISTS (
               SELECT 1
-              FROM ECRITURE_COMPTABLE r
+              FROM ecriture_comptable r
               WHERE r.libelle_ecriture =
                   CONCAT(:prefixe, pe.id_ecriture)
                 AND r.statut_ecriture = 'VALIDE'
@@ -976,12 +976,12 @@ public function obtenirGrandLivreParCompte(int $idCompte): array
             le.libelle_ligne,
             le.montant_debit,
             le.montant_credit
-        FROM LIGNE_ECRITURE le
-        INNER JOIN ECRITURE_COMPTABLE e
+        FROM ligne_ecriture le
+        INNER JOIN ecriture_comptable e
             ON le.id_ecriture = e.id_ecriture
-        INNER JOIN JOURNAL_COMPTABLE j
+        INNER JOIN journal_comptable j
             ON e.id_journal = j.id_journal
-        INNER JOIN COMPTE_COMPTABLE cc
+        INNER JOIN compte_comptable cc
             ON le.id_compte = cc.id_compte
         WHERE
             e.statut_ecriture = 'VALIDE'
@@ -1009,10 +1009,10 @@ public function obtenirBalanceGenerale(): array
             cc.libelle_compte,
             COALESCE(SUM(le.montant_debit), 0) AS total_debit,
             COALESCE(SUM(le.montant_credit), 0) AS total_credit
-        FROM COMPTE_COMPTABLE cc
-        INNER JOIN LIGNE_ECRITURE le
+        FROM compte_comptable cc
+        INNER JOIN ligne_ecriture le
             ON cc.id_compte = le.id_compte
-        INNER JOIN ECRITURE_COMPTABLE e
+        INNER JOIN ecriture_comptable    e
             ON le.id_ecriture = e.id_ecriture
         WHERE e.statut_ecriture = 'VALIDE'
         GROUP BY
@@ -1061,10 +1061,10 @@ public function obtenirIndicateursTableauBord(?int $idExercice = null): array
                 ELSE 0
             END) AS dettes_fournisseurs
 
-        FROM LIGNE_ECRITURE le
-        INNER JOIN ECRITURE_COMPTABLE e
+        FROM ligne_ecriture le
+        INNER JOIN ecriture_comptable e
             ON le.id_ecriture = e.id_ecriture
-        INNER JOIN COMPTE_COMPTABLE cc
+        INNER JOIN compte_comptable  cc
             ON le.id_compte = cc.id_compte
 
         WHERE e.statut_ecriture = 'VALIDE'
@@ -1105,19 +1105,19 @@ public function obtenirIndicateursFactures(?int $idExercice = null): array
             COALESCE(SUM(
                 fc.montant_ttc_client - COALESCE(p.total_paye, 0)
             ), 0) AS reste_total
-        FROM FACTURE_CLIENT fc
-        INNER JOIN ECRITURE_COMPTABLE e
+        FROM facture_client fc
+        INNER JOIN ecriture_comptable e
             ON fc.id_ecriture = e.id_ecriture
         LEFT JOIN (
             SELECT
                 p.id_facture_client,
                 SUM(p.montant_paiement_client) AS total_paye
-            FROM PAIEMENT_CLIENT p
-            INNER JOIN ECRITURE_COMPTABLE pe
+            FROM paiement_client p
+            INNER JOIN ecriture_comptable pe
                 ON pe.id_ecriture = p.id_ecriture
             WHERE NOT EXISTS (
                 SELECT 1
-                FROM ECRITURE_COMPTABLE r
+                FROM ecriture_comptable r
                 WHERE r.libelle_ecriture =
                     CONCAT('CONTREPASSATION ECRITURE #', pe.id_ecriture)
                   AND r.statut_ecriture = 'VALIDE'
@@ -1151,19 +1151,19 @@ public function obtenirIndicateursFactures(?int $idExercice = null): array
             COALESCE(SUM(
                 ff.montant_ttc_fournisseur - COALESCE(p.total_paye, 0)
             ), 0) AS reste_total
-        FROM FACTURE_FOURNISSEUR ff
-        INNER JOIN ECRITURE_COMPTABLE e
+        FROM facture_fournisseur ff
+        INNER JOIN ecriture_comptable e
             ON ff.id_ecriture = e.id_ecriture
         LEFT JOIN (
             SELECT
                 p.id_facture_fournisseur,
                 SUM(p.montant_paiement_fournisseur) AS total_paye
-            FROM PAIEMENT_FOURNISSEUR p
-            INNER JOIN ECRITURE_COMPTABLE pe
+            FROM paiement_fournisseur p
+            INNER JOIN ecriture_comptable pe
                 ON pe.id_ecriture = p.id_ecriture
             WHERE NOT EXISTS (
                 SELECT 1
-                FROM ECRITURE_COMPTABLE r
+                FROM ecriture_comptable r
                 WHERE r.libelle_ecriture =
                     CONCAT('CONTREPASSATION ECRITURE #', pe.id_ecriture)
                   AND r.statut_ecriture = 'VALIDE'
